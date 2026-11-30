@@ -10,4 +10,5 @@ public:
 
     int getValue() const; 
     int getRange() const; 
+    void increaseDamage(int amount);
 };

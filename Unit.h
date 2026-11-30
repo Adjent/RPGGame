@@ -2,13 +2,16 @@
 #include "Health.h"
 #include "Attack.h"
 #include "Armor.h"
+#include "Observer.h"
+#include "Observable.h"
 #include <string>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 class GameField;
 
-class Unit {
+class Unit : public IObservable {
 private:
     int id;
 
@@ -16,20 +19,26 @@ protected:
     Health health;
     Armor armor;
     Attack attack;
-    bool isCursed; 
+    bool isCursed;
     bool isBleeding;
+    bool destructionNotified;
+    std::vector<IUnitObserver*> observers;
+    bool isInSwamp = false;
 
 public:
     Unit(int id, int h, int a, int atkDmg, int atkRange);
-    virtual ~Unit() = default;
+    virtual ~Unit();
+    Unit(const Unit& other);
 
     int getRange() const { return attack.getRange(); }
     int getId() const { return id; }
     int getHealthValue() const { return health.getValue(); }
-    int getArmorValue() const { return armor.getValue(); }
+    int getArmorValue() const { return isInSwamp ? 0 : armor.getValue(); }
     int getAttackValue() const { return attack.getValue(); }
     bool getBleedingStatus() const { return isBleeding; }
+    int getMaxHealthValue() const { return health.getMaxValue(); }
 
+    void setInSwamp(bool value) { isInSwamp = value; }
     void setId(int newId) { id = newId; }
 
     bool isDead() const { return health.isZero(); }
@@ -37,12 +46,21 @@ public:
     void applyBleeding() { isBleeding = true; }
     void reduceArmor(int amount);
 
+    void addObserver(IUnitObserver* observer) override;
+    void removeObserver(IUnitObserver* observer) override;
+    void notifyObservers(UnitEvent event, int value = 0) override;
+
     virtual bool move(GameField* field, int newX, int newY);
     virtual bool attackTarget(Unit* target, GameField* field);
-    virtual void takeDamage(int rawDamage);
+    virtual void takeDamage(int rawDamage, bool applyCurse = true, bool ignoreArmor = false);
+   
 
     virtual std::unique_ptr<Unit> clone() const = 0;
     virtual std::string getType() const = 0;
     virtual char getSymbol() const = 0;
     virtual void printInfo() const;
+
+    int heal(int amount);
+    void increaseArmor(int amount);
+    void increaseAttack(int amount);
 };

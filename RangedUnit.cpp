@@ -1,4 +1,4 @@
 #include "RangedUnit.h"
 
-Ranged::Ranged(int id, int rng) : Unit(id, 90, 22, 5, rng) {}
+Ranged::Ranged(int id, int rng) : Unit(id, 70, 5, 25, rng) {}
 

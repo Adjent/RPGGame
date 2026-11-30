@@ -7,4 +7,5 @@ public:
     int reduceDamage(int incomingDamage) const;
     int getValue() const;
     void decrease(int amount);
+    void increase(int amount);
 };

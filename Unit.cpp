@@ -1,9 +1,44 @@
 #include "Unit.h"
 #include "GameField.h"
 #include <cmath>
+#include <algorithm>
 
 
-Unit::Unit(int id, int h, int a, int atkDmg, int atkRange) : id(id), health(h), armor(a), attack(atkDmg, atkRange), isCursed(false), isBleeding(false) {
+Unit::Unit(int id, int h, int a, int atkDmg, int atkRange) : id(id), health(h), armor(a), attack(atkDmg, atkRange), isCursed(false), isBleeding(false), destructionNotified(false) {
+}
+
+Unit::Unit(const Unit& other)
+    : id(other.id),
+    health(other.health),
+    armor(other.armor),
+    attack(other.attack),
+    isCursed(other.isCursed),
+    isBleeding(other.isBleeding),
+    destructionNotified(false),
+    isInSwamp(other.isInSwamp) {}
+
+Unit::~Unit() {
+    if (!destructionNotified) {
+        notifyObservers(UnitEvent::Destroyed);
+        destructionNotified = true;
+    }
+}
+
+void Unit::addObserver(IUnitObserver* observer) {
+    if (observer && std::find(observers.begin(), observers.end(), observer) == observers.end())
+        observers.push_back(observer);
+}
+
+void Unit::removeObserver(IUnitObserver* observer) {
+    observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
+}
+
+void Unit::notifyObservers(UnitEvent event, int value) {
+    std::vector<IUnitObserver*> currentObservers = observers;
+    for (IUnitObserver* observer : currentObservers) {
+        if (observer && std::find(observers.begin(), observers.end(), observer) != observers.end())
+            observer->onUnitEvent(this, event, value);
+    }
 }
 
 void Unit::reduceArmor(int amount) {
@@ -20,48 +55,75 @@ bool Unit::attackTarget(Unit* target, GameField* field) {
         std::cout << getType() << " #" << id << " can't hit " << target->getType()
             << " #" << target->getId() << " too far (Current distance: "
             << distance << ", Max range: " << attack.getRange() << ")\n";
-        return false; 
+        return false;
     }
-    int finalDmg = target->armor.reduceDamage(attack.getValue());
-    std::cout << getType() << " #" << id << " hit " << target->getType() << " #" << target->getId()
-        << " for " << finalDmg << " damage!\n";
+    int targetX = field->getX(target);
+    int targetY = field->getY(target);
 
-    target->takeDamage(finalDmg);
-    return true; 
+    const Terrain* targetTerrain = field->getTerrainAt(targetX, targetY);
+
+    bool ignoreArmor = targetTerrain != nullptr &&
+        targetTerrain->ignoresArmor();
+
+    target->takeDamage(attack.getValue(), true, ignoreArmor);
+
+    return true;
 }
 
+void Unit::takeDamage(int rawDamage, bool applyCurse, bool ignoreArmor) {
+    if (isDead())
+        return;
 
-void Unit::takeDamage(int rawDamage) {
-    if (isCursed) {
-        std::cout << "Cursed " << getType() << " #" << id << " took 5 extra damage!\n";
+    if (applyCurse && isCursed) {
         rawDamage += 5;
         isCursed = false;
     }
 
-    health.decrease(rawDamage);
+    int finalDamage = (ignoreArmor || isInSwamp) ? rawDamage : armor.reduceDamage(rawDamage);
+    health.decrease(finalDamage);
+    notifyObservers(UnitEvent::Damaged, finalDamage);
 
-    if (isDead()) {
-        std::cout << getType() << " #" << id << " died\n";
+    if (isDead() && !destructionNotified) {
+        notifyObservers(UnitEvent::Destroyed);
+        destructionNotified = true;
     }
 }
 
 void Unit::printInfo() const {
     std::cout << getType() << " #" << id
-        << " [HP: " << health.getValue()
-        << ", Armor: " << armor.getValue()
-        << ", Attack: " << attack.getValue()
+        << " [HP: " << getHealthValue()
+        << ", Armor: " << getArmorValue()
+        << ", Attack: " << getAttackValue()
         << ", AttackRange: " << attack.getRange() << "]\n";
 }
 
 bool Unit::move(GameField* field, int newX, int newY) {
-    if (!field) return false;
-    if (isDead()) return false;
+    if (!field || isDead())
+        return false;
 
-    if (newX < 0 || newX >= field->getWidth() || newY < 0 || newY >= field->getHeight()) {
+    if (newX < 0 || newX >= field->getWidth() ||
+        newY < 0 || newY >= field->getHeight()) {
         return false;
     }
 
-    if (field->getUnitAt(newX, newY) != nullptr)return false;
-    field->updatePosition(this, newX, newY);
-    return true;
+    if (field->getUnitAt(newX, newY) != nullptr)
+        return false;
+
+    return field->updatePosition(this, newX, newY);
+}
+
+int Unit::heal(int amount) {
+    if (amount <= 0 || isDead())
+        return 0;
+    int oldHealth = health.getValue();
+    health.increase(amount);
+    return health.getValue() - oldHealth;
+}
+
+void Unit::increaseArmor(int amount) {
+    armor.increase(amount);
+}
+
+void Unit::increaseAttack(int amount) {
+    attack.increaseDamage(amount);
 }

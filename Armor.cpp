@@ -6,3 +6,4 @@ int Armor::reduceDamage(int incomingDamage) const {
 }
 int Armor::getValue() const { return value; }
 void Armor::decrease(int amount) { value -= amount; if (value < 0) value = 0; }
+void Armor::increase(int amount) { if (amount > 0) value += amount; }

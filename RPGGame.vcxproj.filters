@@ -13,143 +13,278 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Исходные файлы\Units">
+      <UniqueIdentifier>{0b7a5ad9-ce92-4793-8a5a-f15273ae5684}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Factory">
+      <UniqueIdentifier>{9c8ac37d-57fa-437f-b27c-41c46554f950}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Units\subUnits">
+      <UniqueIdentifier>{385f1952-143e-40da-8dea-8f1243e665f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\stats">
+      <UniqueIdentifier>{6bfe2287-9114-4a02-9673-90678148346a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Factory">
+      <UniqueIdentifier>{d7ce4f30-a544-4c7e-bbf4-346be8f5b915}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Factory\subFactory">
+      <UniqueIdentifier>{3830b821-2b93-44b6-942d-e8ada99eb9e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Units">
+      <UniqueIdentifier>{fa527fee-63cc-492f-b392-74b34fc3b538}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Units\subUnits">
+      <UniqueIdentifier>{1dbb6812-6f4f-4eae-b412-a3c6b10c625c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\stats">
+      <UniqueIdentifier>{da11f25b-1ac0-411a-97a1-85dc6da74c9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Strategy">
+      <UniqueIdentifier>{029ced72-3262-47bf-9b73-e2637f0d11d5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Strategy">
+      <UniqueIdentifier>{c5feba97-13d4-4a5e-969f-1247ca2e910b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Terry">
+      <UniqueIdentifier>{9a1465e5-0096-433f-ad81-c178e9a54637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Terry">
+      <UniqueIdentifier>{5d266fd6-533c-40f4-b060-0e99e7ed23e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\NeutralObject">
+      <UniqueIdentifier>{e98bccda-9b28-4989-847b-8f5b75fcd56e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\NeutralObject">
+      <UniqueIdentifier>{f15a62eb-05d1-4b70-b47e-6ef0356e95f5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Armor.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="Attack.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="Health.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="main.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="MeleeUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="RangedUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="TankUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="Unit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="HammerTankUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="MaceTankUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="SwordMeleeUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="AxeMeleeUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="ArcherRangedUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="MageRangedUnit.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="HammerFactory.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="MaceFactory.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="SwordFactory.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="AxeFactory.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="ArcherFactory.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="MageFactory.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="GameField.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="ArcherFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="AxeFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="HammerFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="MaceFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="MageFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="MeleeUnit.cpp">
+      <Filter>Исходные файлы\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="SwordFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="TankUnit.cpp">
+      <Filter>Исходные файлы\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="RangedUnit.cpp">
+      <Filter>Исходные файлы\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Unit.cpp">
+      <Filter>Исходные файлы\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="ArcherRangedUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="AxeMeleeUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="HammerTankUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="MaceTankUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="MageRangedUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="SwordMeleeUnit.cpp">
+      <Filter>Исходные файлы\Units\subUnits</Filter>
+    </ClCompile>
+    <ClCompile Include="Armor.cpp">
+      <Filter>Исходные файлы\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="Attack.cpp">
+      <Filter>Исходные файлы\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="Health.cpp">
+      <Filter>Исходные файлы\stats</Filter>
+    </ClCompile>
+    <ClCompile Include="Base.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="AggressiveStrategy.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
+    </ClCompile>
+    <ClCompile Include="DefensiveStrategy.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
+    </ClCompile>
+    <ClCompile Include="PowerSurgeStrategy.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
+    </ClCompile>
+    <ClCompile Include="StrategyUtils.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
+    </ClCompile>
+    <ClCompile Include="Plains.cpp">
+      <Filter>Исходные файлы\Terry</Filter>
+    </ClCompile>
+    <ClCompile Include="Swamp.cpp">
+      <Filter>Исходные файлы\Terry</Filter>
+    </ClCompile>
+    <ClCompile Include="Mountains.cpp">
+      <Filter>Исходные файлы\Terry</Filter>
+    </ClCompile>
+    <ClCompile Include="TerrainProxy.cpp">
+      <Filter>Исходные файлы\Terry</Filter>
+    </ClCompile>
+    <ClCompile Include="NeutralObject.cpp">
+      <Filter>Исходные файлы\NeutralObject</Filter>
+    </ClCompile>
+    <ClCompile Include="TerrainMap.cpp">
+      <Filter>Исходные файлы\Terry</Filter>
+    </ClCompile>
+    <ClCompile Include="Tests.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Armor.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Attack.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Health.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="MeleeUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="RangedUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="TankUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Unit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="HammerTankUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="MaceTankUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="SwordMeleeUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="AxeMeleeUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="ArcherRangedUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="MageRangedUnit.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="UnitFactory.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="TankFactory.h">
+    <ClInclude Include="GameField.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="MeleeFactory.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Factory</Filter>
     </ClInclude>
     <ClInclude Include="RangedFactory.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Factory</Filter>
     </ClInclude>
-    <ClInclude Include="HammerFactory.h">
-      <Filter>Файлы заголовков</Filter>
+    <ClInclude Include="UnitFactory.h">
+      <Filter>Файлы заголовков\Factory</Filter>
     </ClInclude>
-    <ClInclude Include="MaceFactory.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="SwordFactory.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="AxeFactory.h">
-      <Filter>Файлы заголовков</Filter>
+    <ClInclude Include="TankFactory.h">
+      <Filter>Файлы заголовков\Factory</Filter>
     </ClInclude>
     <ClInclude Include="ArcherFactory.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="AxeFactory.h">
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="HammerFactory.h">
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="MaceFactory.h">
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
     </ClInclude>
     <ClInclude Include="MageFactory.h">
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="SwordFactory.h">
+      <Filter>Файлы заголовков\Factory\subFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="ArcherRangedUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="AxeMeleeUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="HammerTankUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="MaceTankUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="MageRangedUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="SwordMeleeUnit.h">
+      <Filter>Файлы заголовков\Units\subUnits</Filter>
+    </ClInclude>
+    <ClInclude Include="MeleeUnit.h">
+      <Filter>Файлы заголовков\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Unit.h">
+      <Filter>Файлы заголовков\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="RangedUnit.h">
+      <Filter>Файлы заголовков\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="TankUnit.h">
+      <Filter>Файлы заголовков\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Health.h">
+      <Filter>Файлы заголовков\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="Armor.h">
+      <Filter>Файлы заголовков\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="Attack.h">
+      <Filter>Файлы заголовков\stats</Filter>
+    </ClInclude>
+    <ClInclude Include="Base.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="GameField.h">
+    <ClInclude Include="Observer.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="MovementStrategy.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="AggressiveStrategy.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="DefensiveStrategy.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="PowerSurgeStrategy.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="ActionResult.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="StrategyUtils.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="Terrain.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="Plains.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="Swamp.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="Mountains.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="Colors.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="TerrainProxy.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="NeutralObject.h">
+      <Filter>Файлы заголовков\NeutralObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Observable.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="TerrainMap.h">
+      <Filter>Файлы заголовков\Terry</Filter>
+    </ClInclude>
+    <ClInclude Include="Tests.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
