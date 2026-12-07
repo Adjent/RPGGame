@@ -1,15 +1,18 @@
 #pragma once
-#include "Health.h"
-#include "Attack.h"
-#include "Armor.h"
-#include "Observer.h"
-#include "Observable.h"
+
 #include <string>
 #include <iostream>
 #include <memory>
 #include <vector>
 
+#include "Health.h"
+#include "Attack.h"
+#include "Armor.h"
+#include "Observer.h"
+#include "Observable.h"
+
 class GameField;
+class Building;
 
 class Unit : public IObservable {
 private:
@@ -44,7 +47,7 @@ public:
     bool isDead() const { return health.isZero(); }
     void applyCurse() { isCursed = true; }
     void applyBleeding() { isBleeding = true; }
-    void reduceArmor(int amount);
+    
 
     void addObserver(IUnitObserver* observer) override;
     void removeObserver(IUnitObserver* observer) override;
@@ -62,5 +65,10 @@ public:
 
     int heal(int amount);
     void increaseArmor(int amount);
+    void reduceArmor(int amount);
     void increaseAttack(int amount);
+    void decreaseAttack(int amount);
+    void increaseMaxHealth(int amount);
+    void decreaseMaxHealth(int amount);
+    bool attackBuilding(Building* building, GameField* field);
 };

@@ -3,6 +3,7 @@
 
 enum class ActionType {
     Attack,
+    AttackBuilding,
     Move,
     Wait
 };

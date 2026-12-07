@@ -21,6 +21,8 @@
 #include "DefensiveStrategy.h"
 #include "PowerSurgeStrategy.h"
 #include "Tests.h"
+#include "PlayerBase.h"
+#include "Building.h"
 
 using namespace std;
 
@@ -75,7 +77,8 @@ int healAtBase(
     if (unit->getHealthValue() * 2 >= unit->getMaxHealthValue())
         return 0;
 
-    int lostHealth = unit->getMaxHealthValue() - unit->getHealthValue();
+    int lostHealth =
+        unit->getMaxHealthValue() - unit->getHealthValue();
 
     int healAmount = lostHealth / 2;
 
@@ -172,7 +175,7 @@ void startGame(
     }
 
     // Create player base.
-    auto playerBase = make_unique<Base>(
+    auto playerBase = make_unique<PlayerBase>(
         baseNames[0],
         colors[0]
     );
@@ -187,10 +190,7 @@ void startGame(
         return;
     }
 
-    Base* playerBasePtr = field.getBaseAt(
-        baseX[0],
-        baseY[0]
-    );
+    PlayerBase* playerBasePtr = field.getPlayerBase();
 
     // Create player unit.
     if (!playerBasePtr->createUnit(
@@ -266,15 +266,22 @@ void startGame(
 
     field.generateTerrain();
     field.generateNeutralObjects();
-    //game cycle.
+    field.generateEnemyBuildings(enemyBases);
+
+    // Game cycle.
     while (true) {
+
         if (playerBasePtr->isDestroyed()) {
             clearScreen();
+
             cout << "<<< GAME OVER >>>\n"
                 << "Your base has been destroyed!\n";
+
             break;
         }
+
         bool enemiesAlive = false;
+
         for (Base* enemyBase : enemyBases) {
             if (!enemyBase->isDestroyed()) {
                 enemiesAlive = true;
@@ -284,13 +291,20 @@ void startGame(
 
         if (!enemiesAlive) {
             clearScreen();
+
             cout << "<<< VICTORY >>>\n"
                 << "All enemy bases have been destroyed!\n";
+
             break;
         }
 
-        //player turn
-        if (isInHealingZone(player, field, field.getBaseX(playerBasePtr), field.getBaseY(playerBasePtr))) {
+        // Player turn.
+        if (isInHealingZone(
+            player,
+            field,
+            field.getBaseX(playerBasePtr),
+            field.getBaseY(playerBasePtr)
+        )) {
             int restored = healAtBase(
                 player,
                 playerHealsUsed,
@@ -311,24 +325,26 @@ void startGame(
         else {
             playerHealedThisVisit = false;
         }
-        bool playerSurgeActive = playerPowerSurgeTurns > 0;
 
-        int playerActionsPerTurn =
-            playerSurgeActive ? 2 : 1;
+        bool playerSurgeActive = playerPowerSurgeTurns > 0;
+        int playerActionsPerTurn = playerSurgeActive ? 2 : 1;
 
         int playerActionsUsed = 0;
         bool exitRequested = false;
 
         while (playerActionsUsed < playerActionsPerTurn) {
+
             clearScreen();
 
             cout << "<<< YOUR TURN >>>\n"
-                << "Your hero: " << player->getType() << "\n";
-
+                << "Your hero: " << player->getType() << "\n"
+                << "Resources: Swamp = " << playerBasePtr->getSwampResources()
+                << ", Plains = " << playerBasePtr->getPlainsResources() << "\n";
             if (playerSurgeActive) {
                 cout << "\n<<< POWER SURGE >>>\n"
                     << "Turns remaining: " << playerPowerSurgeTurns << "\n"
-                    << "Actions: " << playerActionsUsed + 1 << "/" << playerActionsPerTurn << "\n";
+                    << "Actions: " << playerActionsUsed + 1
+                    << "/" << playerActionsPerTurn << "\n";
             }
 
             field.printField();
@@ -339,10 +355,14 @@ void startGame(
                 << "\n4. Right"
                 << "\n5. Attack in radius"
                 << "\n6. Show all units info"
+                << "\n7. Collect resource on current cell"
+                << "\n8. Research building"
+                << "\n9. Build building"
+                << "\n10. Show buildings info"
                 << "\n0. Exit game"
                 << "\n\nChoice: ";
 
-            int choice = getValidInput(0, 6);
+            int choice = getValidInput(0, 10);
 
             if (choice == 0) {
                 exitRequested = true;
@@ -351,37 +371,52 @@ void startGame(
 
             int px = field.getX(player);
             int py = field.getY(player);
-
             int nx = px;
             int ny = py;
-
             bool actionTaken = true;
 
             switch (choice) {
             case 1:
                 ny--;
                 break;
+
             case 2:
                 ny++;
                 break;
+
             case 3:
                 nx--;
                 break;
+
             case 4:
                 nx++;
                 break;
-            case 5: {
-                vector<Unit*> targets;
 
+            case 5: {
+                struct AttackTarget {
+                    Unit* unit;
+                    Building* building;
+                };
+                vector<AttackTarget> targets;
+
+                //units in range
                 for (Unit* u : field) {
                     if (u != player && !u->isDead()) {
-                        int dist =
-                            abs(px - field.getX(u)) +
-                            abs(py - field.getY(u));
-
-                        if (dist <= player->getRange()) {
-                            targets.push_back(u);
+                        int distance = abs(px - field.getX(u)) + abs(py - field.getY(u));
+                        if (distance <= player->getRange()) {
+                            targets.push_back({ u, nullptr });
                         }
+                    }
+                }
+
+                //buildings in range
+                for (const auto& building : field.getBuildings()) {
+                    if (building->isDestroyed() || !building->getOwnerBase() || building->getOwnerBase()->isPlayerControlled()) {
+                        continue;
+                    }
+                    int distance = abs(px - field.getX(building.get())) + abs(py - field.getY(building.get()));
+                    if (distance <= player->getRange()) {
+                        targets.push_back({ nullptr, building.get() });
                     }
                 }
 
@@ -393,38 +428,127 @@ void startGame(
                     actionTaken = false;
                 }
                 else {
-                    cout << "\nEnemies in range:\n";
-
+                    cout << "\nTargets in range:\n";
                     for (size_t i = 0; i < targets.size(); ++i) {
                         cout << i + 1 << ". ";
-                        targets[i]->printInfo();
+
+                        if (targets[i].unit != nullptr) {
+                            cout << "Unit: ";
+                            targets[i].unit->printInfo();
+                        }
+                        else {
+                            cout << "Building type "
+                                << buildingTypeToString(targets[i].building->getType())
+                                << " at ("
+                                << field.getX(targets[i].building) << ", "
+                                << field.getY(targets[i].building) << ")\n";
+                        }
                     }
 
-                    cout << "\nSelect target (1-"
-                        << targets.size() << "): ";
-
+                    cout << "\nSelect target (1-" << targets.size() << "): ";
                     int targetChoice = getValidInput(1, static_cast<int>(targets.size()));
+                    AttackTarget target = targets[targetChoice - 1];
 
-                    Unit* target = targets[targetChoice - 1];
+                    if (target.unit != nullptr) {
+                        player->attackTarget(target.unit, &field);
+                    }
+                    else {
+                        player->attackBuilding(target.building, &field);
+                    }
 
-                    player->attackTarget(target, &field);
-
-                    cout << "\nAttack completed!\n"
-                        << "Target HP: " << target->getHealthValue() << "\n"
-                        << "Press Enter...";
+                    cout << "\nAttack completed!\n" << "Press Enter...";
                     cin.get();
                 }
 
                 break;
             }
 
-            case 6:
+            case 6: {
                 clearScreen();
-
                 field.printField();
                 cout << "\n";
-
                 field.printAllUnitsInfo();
+                cout << "\nPress Enter to return...";
+                cin.get();
+
+                actionTaken = false;
+                break;
+            }
+
+            case 7: {
+                string message;
+                bool success = field.collectResource(player, message);
+                cout << "\n" << message << "\n"
+                    << "Resources at base: swamp = "
+                    << playerBasePtr->getSwampResources()
+                    << ", plains = "
+                    << playerBasePtr->getPlainsResources()
+                    << "\nPress Enter...";
+                cin.get();
+                if (!success)actionTaken = false;
+                break;
+            }
+
+            case 8: {
+                bool success = false;
+                cout << "\nResearch:\n"
+                    << "1. Armorsmith - 2 swamp resources "
+                    << (playerBasePtr->isBuildingResearched(BuildingType::Armorsmith)
+                        ? "[researched]" : "") << "\n"
+                    << "2. Weaponsmith - 2 plains resources "
+                    << (playerBasePtr->isBuildingResearched(BuildingType::Weaponsmith)
+                        ? "[researched]" : "") << "\n"
+                    << "3. Hospital - 1 swamp + 1 plains resource "
+                    << (playerBasePtr->isBuildingResearched(BuildingType::Hospital)
+                        ? "[researched]" : "") << "\n"
+                    << "Choice: ";
+
+                int typeChoice = getValidInput(1, 3);
+                BuildingType type = typeChoice == 1 ? BuildingType::Armorsmith : typeChoice == 2 ? BuildingType::Weaponsmith : BuildingType::Hospital;
+                string message;
+                if (playerBasePtr->researchBuilding(type)) {
+                    message = "Research completed! You can now construct this building.";
+                    success = true;
+                }
+                else if (playerBasePtr->isBuildingResearched(type)) {
+                    message = "This building has already been researched.";
+                    success = false;
+                }
+                else {
+                    message = "Not enough resources for this research.";
+                    success = false;
+                }
+
+                cout << "\n" << message << "\nPress Enter...";
+                cin.get();
+                if (!success)actionTaken = false;
+                break;
+            }
+
+            case 9: {
+                cout << "\nAvailable buildings:\n"
+                    << "1. Hospital - 2 plains + 2 swamp\n"
+                    << "2. Weaponsmith - 5 plains\n"
+                    << "3. Armorsmith - 5 swamp\n"
+                    << "Choose building (1-3): ";
+
+                int typeChoice = getValidInput(1, 3);
+                BuildingType type = typeChoice == 1 ? BuildingType::Hospital : typeChoice == 2 ? BuildingType::Weaponsmith : BuildingType::Armorsmith;
+                int bx = field.getX(player);
+                int by = field.getY(player);
+                string message;
+                bool success = field.buildPlayerBuilding(type, bx, by, message);
+
+                cout << "\n" << message << "\nPress Enter...";
+                cin.get();
+
+                if (!success)actionTaken = false;
+                break;
+            }
+
+            case 10: {
+                clearScreen();
+                field.printBuildingsInfo();
 
                 cout << "\nPress Enter to return...";
                 cin.get();
@@ -433,15 +557,17 @@ void startGame(
                 break;
             }
 
-            if (!actionTaken)
-                continue;
+            } // End switch.
+
             if (choice >= 1 && choice <= 4) {
                 if (!player->move(&field, nx, ny)) {
                     cout << "\nMovement blocked!\n";
                     cin.get();
+                    actionTaken = false;
                 }
                 else {
                     string message = field.getLastInteractionMessage();
+
                     if (!message.empty()) {
                         cout << "\n" << message << "\n";
                         cout << "Press Enter...";
@@ -450,10 +576,18 @@ void startGame(
                 }
             }
 
+            if (!actionTaken)continue;
             field.removeDeadUnits();
+            field.removeDestroyedBuildings();
 
             ++playerActionsUsed;
-            if (isInHealingZone(player, field, field.getBaseX(playerBasePtr), field.getBaseY(playerBasePtr))) {
+
+            if (isInHealingZone(
+                player,
+                field,
+                field.getBaseX(playerBasePtr),
+                field.getBaseY(playerBasePtr)
+            )) {
                 int restored = healAtBase(
                     player,
                     playerHealsUsed,
@@ -475,10 +609,12 @@ void startGame(
                 playerHealedThisVisit = false;
             }
         }
+
         if (exitRequested) {
             cout << "\nExit the game.\n";
             break;
         }
+
         if (playerSurgeActive && playerPowerSurgeTurns > 0) {
             --playerPowerSurgeTurns;
         }
@@ -486,26 +622,22 @@ void startGame(
         if (playerBasePtr->isDestroyed())
             continue;
 
-        //enemy
+        // Enemy turn.
         vector<string> enemyLogs;
 
         for (int i = 0; i < enemiesCount; ++i) {
             Base* enemyBase = enemyBases[i];
 
-            if (enemyBase->isDestroyed())
-                continue;
-
+            if (enemyBase->isDestroyed())continue;
             Unit* enemy = enemyBase->getUnit();
+            if (enemy == nullptr || enemy->isDead())continue;
 
-            if (enemy == nullptr || enemy->isDead())
-                continue;
-
-            int baseX = field.getBaseX(enemyBase);
-            int baseY = field.getBaseY(enemyBase);
+            int enemyBaseX = field.getBaseX(enemyBase);
+            int enemyBaseY = field.getBaseY(enemyBase);
 
             string enemyName = enemy->getType() + "#" + to_string(enemy->getId());
 
-            if (isInHealingZone(enemy, field, baseX, baseY)) {
+            if (isInHealingZone(enemy, field, enemyBaseX, enemyBaseY)) {
                 bool healedThisVisit = enemyHealedThisVisit[i];
 
                 int restored = healAtBase(
@@ -518,6 +650,7 @@ void startGame(
 
                 if (restored > 0) {
                     enemyPowerSurgeTurns[i] = 3;
+
                     enemyLogs.push_back(enemyName + " heals at base! (Restored HP: " + to_string(restored) + ")");
                 }
             }
@@ -525,11 +658,9 @@ void startGame(
                 enemyHealedThisVisit[i] = false;
             }
 
-            // Select strategy.
             MovementStrategy* strategy = nullptr;
 
-            bool surgeActive =
-                enemyPowerSurgeTurns[i] > 0;
+            bool surgeActive = enemyPowerSurgeTurns[i] > 0;
 
             int actionsPerTurn = 1;
 
@@ -537,11 +668,7 @@ void startGame(
                 strategy = &powerSurgeStrategy;
                 actionsPerTurn = 2;
             }
-            else if (
-                enemy->getHealthValue() * 2 <
-                enemy->getMaxHealthValue()
-                && enemyHealsUsed[i] < 3
-                ) {
+            else if (enemy->getHealthValue() * 2 < enemy->getMaxHealthValue() && enemyHealsUsed[i] < 3) {
                 strategy = &defensiveStrategy;
             }
             else {
@@ -549,9 +676,7 @@ void startGame(
             }
 
             // Execute enemy actions.
-            for (int action = 0;
-                action < actionsPerTurn;
-                ++action) {
+            for (int action = 0; action < actionsPerTurn; ++action) {
 
                 if (player->isDead())
                     break;
@@ -560,33 +685,36 @@ void startGame(
                     enemy,
                     player,
                     &field,
-                    baseX,
-                    baseY
+                    enemyBaseX,
+                    enemyBaseY
                 );
-                
-                string interactionMessage = field.getLastInteractionMessage();
+
+                string interactionMessage =
+                    field.getLastInteractionMessage();
+
                 if (!interactionMessage.empty()) {
                     enemyLogs.push_back(enemyName + ": " + interactionMessage);
                     field.clearLastInteractionMessage();
                 }
 
-                // Build combat log in main.cpp.
+                // Build combat log.
                 switch (result.type) {
 
                 case ActionType::Attack:
-                    enemyLogs.push_back(enemyName + " attacks you! (Your HP: " + to_string(player->getHealthValue()) + ", Armor: " + to_string(player->getArmorValue()) + ")");
+                    enemyLogs.push_back(
+                        enemyName + " attacks you! (Your HP: "
+                        + to_string(player->getHealthValue())
+                        + ", Armor: "
+                        + to_string(player->getArmorValue()) + ")"
+                    );
                     break;
 
                 case ActionType::Move: {
                     string logMsg = enemyName + " moves " + result.direction;
-
-                    if (result.success) {
+                    if (result.success)
                         enemyLogs.push_back(logMsg + " (Success)");
-                    }
-                    else {
+                    else
                         enemyLogs.push_back(logMsg + " (Blocked)");
-                    }
-
                     break;
                 }
 
@@ -600,9 +728,13 @@ void startGame(
                     break;
                 }
 
-                if (isInHealingZone(enemy, field, baseX, baseY)) {
+                if (isInHealingZone(
+                    enemy,
+                    field,
+                    enemyBaseX,
+                    enemyBaseY
+                )) {
                     bool healedThisVisit = enemyHealedThisVisit[i];
-
                     int restored = healAtBase(
                         enemy,
                         enemyHealsUsed[i],
@@ -613,18 +745,14 @@ void startGame(
 
                     if (restored > 0) {
                         enemyPowerSurgeTurns[i] = 3;
-
-                        enemyLogs.push_back(
-                            enemyName +
-                            " heals at base! (Restored HP: " +
-                            to_string(restored) + ")"
-                        );
+                        enemyLogs.push_back(enemyName + " heals at base! (Restored HP: " + to_string(restored) + ")");
                     }
                 }
                 else {
                     enemyHealedThisVisit[i] = false;
                 }
             }
+
             if (surgeActive && enemyPowerSurgeTurns[i] > 0) {
                 --enemyPowerSurgeTurns[i];
             }
@@ -634,8 +762,8 @@ void startGame(
         }
 
         field.removeDeadUnits();
-
-        //enemy turn log
+        field.removeDestroyedBuildings();
+        // Enemy turn log.
         clearScreen();
 
         cout << "<<< ENEMY TURN RESULT >>>\n\n";
@@ -650,7 +778,8 @@ void startGame(
 
         cout << "\nPress Enter to continue...";
         cin.get();
-    }
+
+    } // End game cycle.
 
     cout << "\nPress Enter to return to menu...";
     cin.get();
@@ -692,6 +821,7 @@ int main() {
         int choice = getValidInput(0, 2);
 
         switch (choice) {
+
         case 1:
             startGame(
                 factories,

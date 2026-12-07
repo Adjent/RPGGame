@@ -10,4 +10,6 @@ public:
     bool isZero() const;
     int getValue() const;
     int getMaxValue() const;
+    void increaseMaxAndCurrent(int amount);
+    void decreaseMaxAndCurrent(int amount);
 };

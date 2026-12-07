@@ -3,15 +3,29 @@
 #include "UnitFactory.h"
 #include "GameField.h"
 #include <iostream>
+#include <algorithm>
 
-Base::Base(const std::string& name, BaseColor color)
-    : name(name), color(color), unit(nullptr),
-    destroyed(false), maxUnits(1), currentUnitsCount(0) {
-}
+Base::Base(const std::string& name, BaseColor color) : name(name), color(color), unit(nullptr), destroyed(false), maxUnits(1), currentUnitsCount(0) {}
 
 Base::~Base() {
-    if (unit != nullptr) {
-        unit->removeObserver(this);
+    if (!destroyed && !observers.empty()) {
+        notifyObservers(UnitEvent::Destroyed);
+    }
+    if (unit != nullptr) unit->removeObserver(this);
+}
+
+std::unique_ptr<Base> Base::clone() const { return std::make_unique<Base>(*this); }
+
+void Base::addObserver(IUnitObserver* observer) {
+    if (observer && std::find(observers.begin(), observers.end(), observer) == observers.end()) observers.push_back(observer);
+}
+void Base::removeObserver(IUnitObserver* observer) {
+    observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
+}
+void Base::notifyObservers(UnitEvent event, int value) {
+    auto copy = observers;
+    for (auto* observer : copy) {
+        if (observer && std::find(observers.begin(), observers.end(), observer) != observers.end()) observer->onUnitEvent(unit, event, value);
     }
 }
 
@@ -25,21 +39,15 @@ Base::Base(const Base& other)
 }
 
 void Base::setUnit(Unit* newUnit, bool announceCreation) {
-    if (destroyed || newUnit == nullptr || unit == newUnit)
-        return;
-
-    if (currentUnitsCount >= maxUnits)
-        return;
+    if (destroyed || newUnit == nullptr || unit == newUnit)return;
+    if (currentUnitsCount >= maxUnits)return;
 
     unit = newUnit;
     unit->addObserver(this);
     currentUnitsCount++;
 
     if (announceCreation) {
-        std::cout << "Base " << name << " received its unit: "
-            << unit->getType() << " #"
-            << unit->getId() << "\n";
-
+        std::cout << "Base " << name << " received its unit: " << unit->getType() << " #" << unit->getId() << "\n";
         unit->notifyObservers(UnitEvent::Created);
     }
 }
@@ -54,9 +62,7 @@ void Base::onUnitEvent(Unit* source, UnitEvent event, int value) {
         break;
 
     case UnitEvent::Damaged:
-        std::cout << "Base " << name << ": its unit received "
-            << value << " damage. HP: "
-            << source->getHealthValue() << "\n";
+        std::cout << "Base " << name << ": its unit received " << value << " damage. HP: " << source->getHealthValue() << "\n";
         break;
 
     case UnitEvent::Destroyed:
@@ -64,6 +70,7 @@ void Base::onUnitEvent(Unit* source, UnitEvent event, int value) {
         color = BaseColor::Gray;
         destroyed = true;
         currentUnitsCount = 0;
+        notifyObservers(UnitEvent::Destroyed);
         source->removeObserver(this);
         unit = nullptr;
         break;
@@ -86,6 +93,8 @@ bool Base::isDestroyed() const {
     return destroyed;
 }
 
+bool Base::isPlayerControlled() const { return false; }
+
 std::string Base::getColorName() const {
     switch (color) {
     case BaseColor::Red:    return "Red";
@@ -94,7 +103,6 @@ std::string Base::getColorName() const {
     case BaseColor::Yellow: return "Yellow";
     case BaseColor::Gray:   return "Gray";
     }
-
     return "Unknown";
 }
 
@@ -112,22 +120,11 @@ bool Base::createUnit(
     int x,
     int y
 ) {
-    if (destroyed || factory == nullptr ||
-        currentUnitsCount >= maxUnits) {
-        return false;
-    }
-
+    if (destroyed || factory == nullptr || currentUnitsCount >= maxUnits) return false;
     auto newUnit = factory->create();
-
-    if (newUnit == nullptr)
-        return false;
-
+    if (newUnit == nullptr)return false;
     Unit* newUnitPtr = newUnit.get();
-
-    if (!field.addUnit(std::move(newUnit), x, y))
-        return false;
-
+    if (!field.addUnit(std::move(newUnit), x, y))return false;
     setUnit(newUnitPtr);
-
     return unit == newUnitPtr;
 }

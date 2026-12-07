@@ -23,15 +23,19 @@
     <ClCompile Include="ArcherFactory.cpp" />
     <ClCompile Include="ArcherRangedUnit.cpp" />
     <ClCompile Include="Armor.cpp" />
+    <ClCompile Include="Armorsmith.cpp" />
     <ClCompile Include="Attack.cpp" />
     <ClCompile Include="AxeFactory.cpp" />
     <ClCompile Include="AxeMeleeUnit.cpp" />
     <ClCompile Include="Base.cpp" />
+    <ClCompile Include="Building.cpp" />
+    <ClCompile Include="BuildingFactory.cpp" />
     <ClCompile Include="DefensiveStrategy.cpp" />
     <ClCompile Include="GameField.cpp" />
     <ClCompile Include="HammerFactory.cpp" />
     <ClCompile Include="HammerTankUnit.cpp" />
     <ClCompile Include="Health.cpp" />
+    <ClCompile Include="Hospital.cpp" />
     <ClCompile Include="MaceFactory.cpp" />
     <ClCompile Include="MaceTankUnit.cpp" />
     <ClCompile Include="MageFactory.cpp" />
@@ -41,6 +45,7 @@
     <ClCompile Include="Mountains.cpp" />
     <ClCompile Include="NeutralObject.cpp" />
     <ClCompile Include="Plains.cpp" />
+    <ClCompile Include="PlayerBase.cpp" />
     <ClCompile Include="PowerSurgeStrategy.cpp" />
     <ClCompile Include="RangedUnit.cpp" />
     <ClCompile Include="StrategyUtils.cpp" />
@@ -52,6 +57,7 @@
     <ClCompile Include="TerrainProxy.cpp" />
     <ClCompile Include="Tests.cpp" />
     <ClCompile Include="Unit.cpp" />
+    <ClCompile Include="Weaponsmith.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ActionResult.h" />
@@ -59,16 +65,20 @@
     <ClInclude Include="ArcherFactory.h" />
     <ClInclude Include="ArcherRangedUnit.h" />
     <ClInclude Include="Armor.h" />
+    <ClInclude Include="Armorsmith.h" />
     <ClInclude Include="Attack.h" />
     <ClInclude Include="AxeFactory.h" />
     <ClInclude Include="AxeMeleeUnit.h" />
     <ClInclude Include="Base.h" />
+    <ClInclude Include="Building.h" />
+    <ClInclude Include="BuildingFactory.h" />
     <ClInclude Include="Colors.h" />
     <ClInclude Include="DefensiveStrategy.h" />
     <ClInclude Include="GameField.h" />
     <ClInclude Include="HammerFactory.h" />
     <ClInclude Include="HammerTankUnit.h" />
     <ClInclude Include="Health.h" />
+    <ClInclude Include="Hospital.h" />
     <ClInclude Include="Observable.h" />
     <ClInclude Include="MaceFactory.h" />
     <ClInclude Include="MaceTankUnit.h" />
@@ -81,6 +91,7 @@
     <ClInclude Include="NeutralObject.h" />
     <ClInclude Include="Observer.h" />
     <ClInclude Include="Plains.h" />
+    <ClInclude Include="PlayerBase.h" />
     <ClInclude Include="PowerSurgeStrategy.h" />
     <ClInclude Include="RangedFactory.h" />
     <ClInclude Include="RangedUnit.h" />
@@ -96,6 +107,7 @@
     <ClInclude Include="Tests.h" />
     <ClInclude Include="Unit.h" />
     <ClInclude Include="UnitFactory.h" />
+    <ClInclude Include="Weaponsmith.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

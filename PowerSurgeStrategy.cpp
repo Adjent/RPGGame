@@ -12,13 +12,22 @@ ActionResult PowerSurgeStrategy::execute(
 ) {
     int ux = field->getX(unit);
     int uy = field->getY(unit);
-
     int px = field->getX(player);
     int py = field->getY(player);
+    int distance = abs(ux - px) + abs(uy - py);
 
-    int distance =
-        abs(ux - px) +
-        abs(uy - py);
+    for (const auto& building : field->getBuildings()) {
+        if (!building->isDestroyed() && building->getOwnerBase() && building->getOwnerBase()->isPlayerControlled()) {
+            int buildingDistance = abs(ux - field->getX(building.get())) + abs(uy - field->getY(building.get()));
+            if (buildingDistance <= unit->getRange()) {
+                if (rand() % 100 < 20 &&
+                    unit->attackBuilding(building.get(), field)) {
+                    return { ActionType::AttackBuilding, "", true };
+                }
+                break;
+            }
+        }
+    }
 
     if (distance <= unit->getRange()) {
         if (rand() % 100 < 50) {

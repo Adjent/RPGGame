@@ -5,3 +5,11 @@ void Health::increase(int amount) { value += amount; if (value > maxValue)value 
 bool Health::isZero() const { return value <= 0; }
 int Health::getValue() const { return value;}
 int Health::getMaxValue() const { return maxValue;}
+void Health::increaseMaxAndCurrent(int amount) { if (amount > 0) { maxValue += amount; value += amount; } }
+void Health::decreaseMaxAndCurrent(int amount) {
+	if (amount > 0) {
+		maxValue -= amount;
+		if (maxValue < 0) maxValue = 0;
+		if (value > maxValue) value = maxValue;
+	}
+}

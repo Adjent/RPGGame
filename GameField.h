@@ -1,10 +1,5 @@
 #pragma once
 
-#include "Unit.h"
-#include "Base.h"
-#include "TerrainMap.h"
-#include "NeutralObject.h"
-
 #include <vector>
 #include <map>
 #include <utility>
@@ -12,12 +7,22 @@
 #include <memory>
 #include <string>
 
+#include "Unit.h"
+#include "Base.h"
+#include "PlayerBase.h"
+#include "Building.h"
+#include "TerrainMap.h"
+#include "NeutralObject.h"
+
 class UnitFactory;
 
 class GameField {
 private:
     std::vector<std::unique_ptr<Base>> bases;
     std::map<Base*, std::pair<int, int>> basePositions;
+
+    std::vector<std::unique_ptr<Building>> buildings;
+    std::map<Building*, std::pair<int, int>> buildingPositions;
 
     std::vector<std::unique_ptr<Unit>> units;
     std::vector<std::vector<Unit*>> grid;
@@ -37,6 +42,7 @@ private:
 
     bool removeUnit(Unit* unit);
     bool removeUnitID(int unitId);
+    bool removeBuilding(Building* building);
     std::string interactWithNeutralObject(Unit* unit, int x, int y);
     std::string lastInteractionMessage;
 
@@ -65,22 +71,47 @@ public:
     Unit* getUnitAt(int x, int y) const;
 
     void setPlayerUnit(Unit* unit);
+    void printCell(int x, int y) const;
     void printField() const;
     void printAllUnitsInfo() const;
     void removeDeadUnits();
+    void removeDestroyedBuildings();
     void populate(UnitFactory* factory, int count);
 
     bool addBase(std::unique_ptr<Base> base, int x, int y);
+    PlayerBase* getPlayerBase() const;
 
     Base* getBaseAt(int x, int y) const;
     int getBaseX(Base* base) const;
     int getBaseY(Base* base) const;
 
+    bool collectResource(Unit* unit, std::string& message);
+    bool buildPlayerBuilding(
+        BuildingType type,
+        int x,
+        int y,
+        std::string& message
+    );
+    bool addBuilding(std::unique_ptr<Building> building, int x, int y);
+    void printBuildingsInfo() const;
+
+    Building* getBuildingAt(int x, int y) const;
+    int getX(Building* building) const;
+    int getY(Building* building) const;
+    void updateBuildingPosition(Building* building, int x, int y);
+
+    const std::vector<std::unique_ptr<Building>>& getBuildings() const;
+
+    bool isCellAvailableForBuilding(int x, int y) const;
+
     Terrain* getTerrainAt(int x, int y) const;
     void generateTerrain();
+
     void generateNeutralObjects();
     std::string getLastInteractionMessage() const;
     void clearLastInteractionMessage();
+
+    void generateEnemyBuildings(const std::vector<Base*>& enemyBases);
 
     class Iterator {
     private:

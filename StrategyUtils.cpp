@@ -33,6 +33,7 @@ ActionResult moveRandomly(Unit* unit, GameField* field) {
     };
 }
 
+
 ActionResult moveTowards(
     Unit* unit,
     GameField* field,
@@ -43,51 +44,44 @@ ActionResult moveTowards(
     int startY = field->getY(unit);
     int width = field->getWidth();
     int height = field->getHeight();
-
-    if (abs(startX - targetX) + abs(startY - targetY) <= 1) {
-        return { ActionType::Wait, "", false };
-    }
-
     const int dx[] = { 0, 0, -1, 1 };
     const int dy[] = { -1, 1, 0, 0 };
 
-    std::vector<std::vector<bool>> visited(height, std::vector<bool>(width, false));
-
-    std::vector<std::vector<std::pair<int, int>>> firstStep(height,
-    std::vector<std::pair<int, int>>(width, { -1, -1 }));
-    std::queue<std::pair<int, int>> q;
+    vector<vector<bool>> visited(height, vector<bool>(width, false));
+    vector<vector<pair<int, int>>> firstStep(height, vector<pair<int, int>>(width, { -1, -1 }));
+    queue<pair<int, int>> q;
 
     q.push({ startX, startY });
     visited[startY][startX] = true;
 
-    int destinationX = -1;
-    int destinationY = -1;
+    bool found = false;
 
-    while (!q.empty()) {
+    while (!q.empty() && !found) {
         int x = q.front().first;
         int y = q.front().second;
         q.pop();
+
         for (int i = 0; i < 4; ++i) {
             int nx = x + dx[i];
             int ny = y + dy[i];
-
-            if (nx < 0 || ny < 0 ||
-                nx >= width || ny >= height) {
-                continue;
-            }
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height)continue;
+            if (visited[ny][nx])continue;
             if (nx == targetX && ny == targetY) {
-                destinationX = x;
-                destinationY = y;
+                if (x == startX && y == startY) {
+                    firstStep[ny][nx] = { nx, ny };
+                }
+                else {
+                    firstStep[ny][nx] = firstStep[y][x];
+                }
+
+                found = true;
                 break;
             }
 
-            if (visited[ny][nx])
-                continue;
             const Terrain* terrain = field->getTerrainAt(nx, ny);
-            if (terrain == nullptr || !terrain->canEnter())
-                continue;
-            if (field->getUnitAt(nx, ny) != nullptr)
-                continue;
+
+            if (terrain == nullptr || !terrain->canEnter())continue;
+            if (field->getUnitAt(nx, ny) != nullptr)continue;
 
             visited[ny][nx] = true;
             if (x == startX && y == startY) {
@@ -98,23 +92,20 @@ ActionResult moveTowards(
             }
             q.push({ nx, ny });
         }
-
-        if (destinationX != -1)
-            break;
     }
 
-    if (destinationX == -1) {
+    if (!found) {
         return { ActionType::Wait, "", false };
     }
 
-    int nextX = firstStep[destinationY][destinationX].first;
-    int nextY = firstStep[destinationY][destinationX].second;
+    int nextX = firstStep[targetY][targetX].first;
+    int nextY = firstStep[targetY][targetX].second;
 
     if (nextX == -1 || nextY == -1) {
         return { ActionType::Wait, "", false };
     }
 
-    std::string direction;
+    string direction;
 
     if (nextY < startY) direction = "up";
     else if (nextY > startY) direction = "down";
@@ -124,8 +115,6 @@ ActionResult moveTowards(
     bool success = unit->move(field, nextX, nextY);
 
     return {
-        success ? ActionType::Move : ActionType::Wait,
-        success ? direction : "",
-        success
+        success ? ActionType::Move : ActionType::Wait, success ? direction : "", success
     };
 }

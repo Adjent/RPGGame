@@ -58,6 +58,12 @@
     <Filter Include="Исходные файлы\NeutralObject">
       <UniqueIdentifier>{f15a62eb-05d1-4b70-b47e-6ef0356e95f5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Файлы заголовков\Building">
+      <UniqueIdentifier>{9c79663a-3707-4ebe-ba27-188f0c08a59c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Building">
+      <UniqueIdentifier>{e0d1a7d9-4d25-46ba-9941-cc7e819acfee}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -123,9 +129,6 @@
     <ClCompile Include="Health.cpp">
       <Filter>Исходные файлы\stats</Filter>
     </ClCompile>
-    <ClCompile Include="Base.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="AggressiveStrategy.cpp">
       <Filter>Исходные файлы\Strategy</Filter>
     </ClCompile>
@@ -159,11 +162,29 @@
     <ClCompile Include="Tests.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="Armorsmith.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFactory.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="Building.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="Hospital.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerBase.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="Base.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="Weaponsmith.cpp">
+      <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="GameField.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="MeleeFactory.h">
       <Filter>Файлы заголовков\Factory</Filter>
     </ClInclude>
@@ -233,9 +254,6 @@
     <ClInclude Include="Attack.h">
       <Filter>Файлы заголовков\stats</Filter>
     </ClInclude>
-    <ClInclude Include="Base.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="Observer.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
@@ -286,6 +304,30 @@
     </ClInclude>
     <ClInclude Include="Tests.h">
       <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Armorsmith.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="Base.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="Building.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingFactory.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="GameField.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Hospital.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerBase.h">
+      <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="Weaponsmith.h">
+      <Filter>Файлы заголовков\Building</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
