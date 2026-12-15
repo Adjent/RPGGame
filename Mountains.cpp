@@ -8,6 +8,10 @@ char Mountains::getSymbol() const {
     return '^';
 }
 
+TerrainType Mountains::getType() const {
+    return TerrainType::Mountains;
+}
+
 bool Mountains::ignoresArmor() const {
     return false;
 }

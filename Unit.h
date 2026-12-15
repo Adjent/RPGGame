@@ -10,6 +10,7 @@
 #include "Armor.h"
 #include "Observer.h"
 #include "Observable.h"
+#include "MoveResult.h"
 
 class GameField;
 class Building;
@@ -25,7 +26,7 @@ protected:
     bool isCursed;
     bool isBleeding;
     bool destructionNotified;
-    std::vector<IUnitObserver*> observers;
+    std::vector<IObserver*> observers;
     bool isInSwamp = false;
 
 public:
@@ -49,12 +50,12 @@ public:
     void applyBleeding() { isBleeding = true; }
     
 
-    void addObserver(IUnitObserver* observer) override;
-    void removeObserver(IUnitObserver* observer) override;
-    void notifyObservers(UnitEvent event, int value = 0) override;
+    void addObserver(IObserver* observer) override;
+    void removeObserver(IObserver* observer) override;
+    void notifyObservers(Event event, int value = 0) override;
 
-    virtual bool move(GameField* field, int newX, int newY);
-    virtual bool attackTarget(Unit* target, GameField* field);
+    virtual MoveResult move(GameField* field, int newX, int newY);
+    virtual void onHit(Unit* target, bool ignoredArmor) {}
     virtual void takeDamage(int rawDamage, bool applyCurse = true, bool ignoreArmor = false);
    
 
@@ -70,5 +71,4 @@ public:
     void decreaseAttack(int amount);
     void increaseMaxHealth(int amount);
     void decreaseMaxHealth(int amount);
-    bool attackBuilding(Building* building, GameField* field);
 };

@@ -2,6 +2,11 @@
 #include "Base.h"
 #include "Building.h"
 
+struct BuildingCost {
+    int swamp = 0;
+    int plains = 0;
+};
+
 class PlayerBase : public Base {
 private:
     int swampResources;
@@ -19,6 +24,8 @@ public:
     bool hasEnoughResources(int swamp, int plains) const;
     bool spendResources(int swamp, int plains);
     bool researchBuilding(BuildingType type);
+    static BuildingCost getResearchCost(BuildingType type);
+    static BuildingCost getBuildCost(BuildingType type);
     bool isBuildingResearched(BuildingType type) const;
 
     int getSwampResources() const;

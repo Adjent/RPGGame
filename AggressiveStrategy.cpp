@@ -10,27 +10,21 @@ ActionResult AggressiveStrategy::execute(
     int baseX,
     int baseY
 ) {
-    int ux = field->getX(unit);
-    int uy = field->getY(unit);
     int px = field->getX(player);
     int py = field->getY(player);
-    int distance = abs(ux - px) + abs(uy - py);
+    int distance = field->getDistance(unit, player);
 
-    for (const auto& building : field->getBuildings()) {
-        if (!building->isDestroyed() && building->getOwnerBase() && building->getOwnerBase()->isPlayerControlled()) {
-            int buildingDistance = abs(ux - field->getX(building.get())) + abs(uy - field->getY(building.get()));
-            if (buildingDistance <= unit->getRange()) {
-                if (rand() % 100 < 30 && unit->attackBuilding(building.get(), field)) {
-                    return { ActionType::AttackBuilding, "", true };
-                }
-                break;
-            }
+    Building* buildingInRange = field->getMediator().findBuildingInRange(*field, unit);
+
+    if (buildingInRange != nullptr) {
+        if (rand() % 100 < 30 && field->getMediator().attackBuilding(*field, unit, buildingInRange)) {
+            return { ActionType::AttackBuilding, "", true, "", buildingInRange };
         }
     }
 
     if (distance <= unit->getRange()) {
         if (rand() % 100 < 70) {
-            unit->attackTarget(player, field);
+            field->getMediator().attackUnit(*field, unit, player);
             return {
                 ActionType::Attack,
                 "",

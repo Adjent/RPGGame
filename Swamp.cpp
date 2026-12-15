@@ -8,6 +8,14 @@ char Swamp::getSymbol() const {
     return '~';
 }
 
+TerrainType Swamp::getType() const{
+    return TerrainType::Swamp;
+}
+
 bool Swamp::ignoresArmor() const {
     return true;
+}
+
+ResourceType Swamp::getResourceType() const {
+    return ResourceType::Swamp;
 }

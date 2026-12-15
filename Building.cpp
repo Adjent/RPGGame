@@ -1,4 +1,3 @@
-
 #include "Building.h"
 #include "Base.h"
 #include "Unit.h"
@@ -8,8 +7,7 @@ Building::Building(BuildingType t, Base* b, Unit* u) : type(t), ownerBase(b), ow
 }
 
 Building::~Building() {
-    if (ownerBase)
-        ownerBase->removeObserver(this);
+    if (ownerBase)ownerBase->removeObserver(this);
 }
 
 void Building::deactivateBonus() {
@@ -19,8 +17,8 @@ void Building::deactivateBonus() {
     }
 }
 
-void Building::onUnitEvent(Unit* unit, UnitEvent event, int) {
-    if (unit == ownerUnit && event == UnitEvent::Destroyed) {
+void Building::onEvent(Unit* unit, Event event, int) {
+    if (unit == ownerUnit && event == Event::Destroyed) {
         destroyed = true;
         health = 0;
         deactivateBonus();

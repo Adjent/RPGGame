@@ -17,6 +17,16 @@
 #include "PlayerBase.h"
 #include "Building.h"
 #include "BuildingFactory.h"
+#include "GameFacade.h"
+#include "HelpHandler.h"
+#include "MovementHandler.h"
+#include "CombatHandler.h"
+#include "EconomyHandler.h"
+#include "InfoHandler.h"
+#include "ServiceHandler.h"
+#include "MoveCommand.h"
+#include "StatusCommand.h"
+#include "HealCommand.h"
 
 using namespace std;
 
@@ -79,13 +89,9 @@ namespace {
         int originalAttack = rawUnit->getAttackValue();
         int originalArmor = rawUnit->getArmorValue();
 
-        int unresearchedX = -1, unresearchedY = -1;
-        for (int y = 0; y < field.getHeight() && unresearchedX == -1; ++y)
-            for (int x = 0; x < field.getWidth(); ++x)
-                if (field.isCellAvailableForBuilding(x, y)) { unresearchedX = x; unresearchedY = y; break; }
         string message;
         check("Unresearched building cannot be constructed",
-            !field.buildPlayerBuilding(BuildingType::Hospital, unresearchedX, unresearchedY, message), results);
+            !field.getMediator().buildPlayerBuilding(field, BuildingType::Hospital, message), results);
 
         base->addSwampResource(2);
         check("Collecting resources does not unlock buildings automatically", !base->isBuildingResearched(BuildingType::Armorsmith) && !base->isBuildingResearched(BuildingType::Hospital), results);
@@ -100,17 +106,17 @@ namespace {
         int swampBeforeFailedBuild = base->getSwampResources();
         int plainsBeforeFailedBuild = base->getPlainsResources();
         check("Insufficient resources prevent construction",
-            !field.buildPlayerBuilding(BuildingType::Hospital, bx, by, message) &&
+            !field.getMediator().buildPlayerBuilding(field, BuildingType::Hospital, message) &&
             base->getSwampResources() == swampBeforeFailedBuild &&
             base->getPlainsResources() == plainsBeforeFailedBuild, results);
         base->addSwampResource(2);
         base->addPlainsResource(2);
-        bool built = field.buildPlayerBuilding(BuildingType::Hospital, bx, by, message);
+        bool built = field.getMediator().buildPlayerBuilding(field, BuildingType::Hospital, message);
         check("Researched Hospital can be built for 2+2 resources", built && base->getSwampResources() == 0 && base->getPlainsResources() == 0, results);
         check("Hospital increases current and maximum HP", built && rawUnit->getMaxHealthValue() == beforeMax + 10 && rawUnit->getHealthValue() == beforeHP + 10, results);
         Building* hospital = field.getBuildingAt(bx, by);
         check("An occupied building cell cannot be built on again",
-            !field.buildPlayerBuilding(BuildingType::Hospital, bx, by, message), results);
+            !field.getMediator().buildPlayerBuilding(field, BuildingType::Hospital, message), results);
         rawUnit->takeDamage(20, false, true);
         int hpBeforeHospitalDestroyed = rawUnit->getHealthValue();
         if (hospital)
@@ -123,7 +129,7 @@ namespace {
             rawUnit->getHealthValue() == hpBeforeHospitalDestroyed,
             results);
 
-        field.removeDestroyedBuildings();
+        field.getMediator().resolveDeaths(field);
 
         check("Destroyed building is removed from the map",
             field.getBuildingAt(bx, by) == nullptr,
@@ -132,19 +138,7 @@ namespace {
         check("Destroyed building cell becomes available",
             field.isCellAvailableForBuilding(bx, by),
             results);
-        check("Destroyed hospital removes max HP bonus but keeps current HP",
-            hospital && hospital->isDestroyed() &&
-            rawUnit->getMaxHealthValue() == beforeMax &&
-            rawUnit->getHealthValue() == hpBeforeHospitalDestroyed, results);
-        check("Destroyed building is removed from the map",
-            field.getBuildingAt(bx, by) == nullptr,
-            results);
 
-        check("Destroyed building cell becomes available",
-            field.isCellAvailableForBuilding(bx, by),
-            results);
-
-        // Weaponsmith research
         base->addPlainsResource(2);
 
         check("Weaponsmith research costs 2 plains resources",
@@ -152,14 +146,11 @@ namespace {
             base->getPlainsResources() == 0,
             results);
 
-        // Строим Weaponsmith на позиции игрока
         base->addPlainsResource(5);
 
         int attackBeforeBuilding = rawUnit->getAttackValue();
 
-        bool weaponBuilt = field.buildPlayerBuilding(
-            BuildingType::Weaponsmith, bx, by, message
-        );
+        bool weaponBuilt = field.getMediator().buildPlayerBuilding(field, BuildingType::Weaponsmith, message);
 
         check("Weaponsmith construction costs 5 plains and gives +5 attack",
             weaponBuilt &&
@@ -172,15 +163,13 @@ namespace {
         if (weaponsmith)
             weaponsmith->takeDamage(200);
 
-        field.removeDestroyedBuildings();
+        field.getMediator().resolveDeaths(field);
 
         base->addSwampResource(5);
 
         int armorBeforeBuilding = rawUnit->getArmorValue();
 
-        bool armorBuilt = field.buildPlayerBuilding(
-            BuildingType::Armorsmith, bx, by, message
-        );
+        bool armorBuilt = field.getMediator().buildPlayerBuilding(field, BuildingType::Armorsmith, message);
 
         check("Armorsmith construction costs 5 swamp and gives +5 armor",
             armorBuilt &&
@@ -258,16 +247,16 @@ namespace {
 
         int plainsBeforeCollect = base->getPlainsResources();
         string collectMessage;
-        bool collected = field.collectResource(rawUnit, collectMessage);
+        bool collected = field.getMediator().collectResource(field, rawUnit, collectMessage);
         check("Collected resource is immediately added to PlayerBase",
             collected && base->getPlainsResources() == plainsBeforeCollect + 1, results);
-        bool collectedAgain = field.collectResource(rawUnit, collectMessage);
+        bool collectedAgain = field.getMediator().collectResource(field, rawUnit, collectMessage);
         check("Resource collection on a cell is unlimited",
             collectedAgain && base->getPlainsResources() == plainsBeforeCollect + 2, results);
         auto nonPlayerUnit = factories[0]->create();
         int resourcesBeforeEnemyAttempt = base->getPlainsResources();
         check("Non-player unit cannot collect resources",
-            !field.collectResource(nonPlayerUnit.get(), collectMessage) &&
+            !field.getMediator().collectResource(field, nonPlayerUnit.get(), collectMessage) &&
             base->getPlainsResources() == resourcesBeforeEnemyAttempt, results);
         rawUnit->takeDamage(100000, false, true);
         bool allBuildingsDestroyed = true;
@@ -700,16 +689,20 @@ namespace {
             return;
         }
 
-        bool unitCreated = base->createUnit(factories[0], field, 1, 0);
+        bool unitCreated = field.getMediator().createUnit(
+            field, base, factories[0], 1, 0
+        );
 
-        check("Base creates a unit through factory",
+        check("Mediator creates a unit through factory",
             unitCreated &&
             base->getUnit() != nullptr &&
             base->getCurrentUnitsCount() == 1,
             results);
 
-        bool secondUnitCreated = base->createUnit(factories[0], field, 2, 0);
-        check("Base cannot exceed its one-unit capacity",
+        bool secondUnitCreated = field.getMediator().createUnit(
+            field, base, factories[0], 2, 0
+        );
+        check("Mediator respects base unit capacity",
             !secondUnitCreated && base->getCurrentUnitsCount() == 1, results);
 
         Unit* unit = base->getUnit();
@@ -736,7 +729,7 @@ namespace {
             base->getUnit() == nullptr,
             results);
 
-        field.removeDeadUnits();
+        field.getMediator().resolveDeaths(field);
 
         check("Dead unit is removed from field",
             field.getUnitsCount() == 0 &&
@@ -897,12 +890,458 @@ namespace {
         if (unitToKill != nullptr)
             unitToKill->takeDamage(100000, false, true);
 
-        moveAssigned.removeDeadUnits();
+        moveAssigned.getMediator().resolveDeaths(moveAssigned);
 
         check("Iterator remains valid after dead unit removal",
             countUnits(moveAssigned) == 1 &&
             moveAssigned.getUnitsCount() == 1,
             results);
+
+        printSummary(results);
+    }
+
+    bool isFreeWalkableCell(const GameField& field, int x, int y) {
+        if (x < 0 || x >= field.getWidth() || y < 0 || y >= field.getHeight()) return false;
+        if (field.getBaseAt(x, y) != nullptr || field.getUnitAt(x, y) != nullptr) return false;
+        Terrain* terrain = field.getTerrainAt(x, y);
+        return terrain != nullptr && terrain->canEnter();
+    }
+
+    bool contains(const string& text, const string& part) {
+        return text.find(part) != string::npos;
+    }
+
+    void testFacadeCommandsChain(const vector<UnitFactory*>& factories) {
+        cout << "\n<<< FACADE, COMMANDS AND CHAIN OF RESPONSIBILITY >>>\n";
+        TestResults results;
+        if (factories.empty() || !factories[0]) { check("Factory available", false, results); printSummary(results); return; }
+
+        GameField field(9, 9, 4);
+        GameFacade facade(field);
+        field.generateTerrain();
+
+        auto playerBaseOwner = make_unique<PlayerBase>("Player", BaseColor::Red);
+        PlayerBase* playerBase = playerBaseOwner.get();
+        auto enemyBaseOwner = make_unique<Base>("Enemy 1", BaseColor::Blue);
+        Base* enemyBase = enemyBaseOwner.get();
+        auto enemyBase2Owner = make_unique<Base>("Enemy 2", BaseColor::Green);
+        Base* enemyBase2 = enemyBase2Owner.get();
+        field.addBase(std::move(playerBaseOwner), 0, 0);
+        field.addBase(std::move(enemyBaseOwner), 8, 8);
+        field.addBase(std::move(enemyBase2Owner), 8, 0);
+
+        int px = -1, py = -1;
+        vector<pair<int, int>> neighbours;
+        const int dx[] = { 1, -1, 0, 0 };
+        const int dy[] = { 0, 0, 1, -1 };
+        for (int y = 0; y < field.getHeight() && px == -1; ++y)
+            for (int x = 0; x < field.getWidth() && px == -1; ++x) {
+                if (!isFreeWalkableCell(field, x, y) || field.getTerrainAt(x, y)->getSymbol() != '.') continue;
+                vector<pair<int, int>> found;
+                for (int i = 0; i < 4; ++i)
+                    if (isFreeWalkableCell(field, x + dx[i], y + dy[i])) found.push_back({ x + dx[i], y + dy[i] });
+                if (found.size() >= 2) { px = x; py = y; neighbours = found; }
+            }
+        if (px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+
+        check("Facade creates the player unit", facade.createUnit(playerBase, factories[0], px, py), results);
+        Unit* player = facade.getPlayerUnit();
+        check("Facade registers the player unit in the field", player != nullptr && playerBase->getUnit() == player, results);
+        check("Facade refuses a second unit for a full base", !facade.createUnit(playerBase, factories[0], neighbours[1].first, neighbours[1].second), results);
+        check("Facade creates an enemy unit next to the hero", facade.createUnit(enemyBase2, factories[0], neighbours[0].first, neighbours[0].second), results);
+        Unit* enemy = enemyBase2->getUnit();
+
+        string message;
+        check("Facade refuses to produce a unit for a base that already has one", !facade.produceUnit(playerBase, factories[0], message) && !message.empty(), results);
+
+        bool canProduce = false;
+        for (int i = 0; i < 4; ++i)
+            if (isFreeWalkableCell(field, 8 + dx[i], 8 + dy[i])) canProduce = true;
+        bool produced = facade.produceUnit(enemyBase, factories[0], message);
+        check("Facade produces a unit for an empty base when a cell is free", produced == canProduce, results);
+        check("Produced unit stands next to its base",
+            !produced || (enemyBase->getUnit() != nullptr &&
+                abs(field.getX(enemyBase->getUnit()) - 8) + abs(field.getY(enemyBase->getUnit()) - 8) == 1), results);
+
+        check("Facade reports a running game", facade.getGameState() == GameState::Running, results);
+        string status = facade.getStatus();
+        check("Status describes the hero, resources and game state",
+            contains(status, "Hero: " + player->getType()) && contains(status, "Resources: swamp = 0, plains = 0") && contains(status, "Game state: running"), results);
+
+        check("Research without resources fails and costs nothing", !facade.research(BuildingType::Weaponsmith, message) && !playerBase->isBuildingResearched(BuildingType::Weaponsmith), results);
+        check("Distribute rejects negative and empty amounts", !facade.distributeResources(-1, 2, message) && !facade.distributeResources(0, 0, message), results);
+        check("Distribute adds resources to the player base",
+            facade.distributeResources(7, 3, message) && playerBase->getSwampResources() == 7 && playerBase->getPlainsResources() == 3, results);
+
+        check("Facade researches Armorsmith for 2 swamp", facade.research(BuildingType::Armorsmith, message) && playerBase->getSwampResources() == 5, results);
+        check("Facade refuses to research the same building twice", !facade.research(BuildingType::Armorsmith, message), results);
+        int armorBefore = player->getArmorValue();
+        check("Facade builds the researched Armorsmith on the hero's cell",
+            facade.buildBuilding(BuildingType::Armorsmith, message) &&
+            field.getBuildingAt(px, py) != nullptr && player->getArmorValue() == armorBefore + 5 && playerBase->getSwampResources() == 0, results);
+        check("Facade refuses to build an unresearched building", !facade.buildBuilding(BuildingType::Hospital, message), results);
+
+        int plainsBefore = playerBase->getPlainsResources();
+        check("Facade collects a resource on plains", facade.collectResources(player, message) && playerBase->getPlainsResources() == plainsBefore + 1, results);
+
+        int enemyHealthBefore = enemy->getHealthValue();
+        check("Facade attacks a unit in range", facade.attack(player, enemy) && enemy->getHealthValue() <= enemyHealthBefore, results);
+        check("Targets in range contain the enemy unit", !facade.getTargetsInRange(player).empty(), results);
+
+        check("Facade moves the hero onto a free cell", facade.moveUnit(player, neighbours[1].first, neighbours[1].second).success, results);
+        check("Facade refuses a move outside the field", !facade.moveUnit(player, -1, -1).success, results);
+        field.relocateUnit(player, px, py);
+
+        field.relocateUnit(player, 0, 0);
+        player->takeDamage(player->getMaxHealthValue() * 6 / 10, false, true);
+        check("Facade heals the hero standing on its base and starts a power surge", facade.heal(playerBase) > 0 && playerBase->isPowerSurgeActive(), results);
+        check("A second heal during the same visit restores nothing", facade.heal(playerBase) == 0, results);
+        field.relocateUnit(player, px, py);
+
+        MoveCommand blockedMove(facade, player, -1, -1);
+        check("MoveCommand reports a blocked move and uses no action", !blockedMove.execute() && blockedMove.getMessage() == "Movement blocked!", results);
+        StatusCommand statusCommand(facade);
+        check("StatusCommand returns the facade status and uses no action", !statusCommand.execute() && contains(statusCommand.getMessage(), "Hero:"), results);
+        HealCommand healCommand(facade, playerBase);
+        check("HealCommand reports that there is nothing to heal away from the base", !healCommand.execute() && healCommand.getMessage() == "Nothing to heal here", results);
+
+        HelpHandler helpHandler;
+        MovementHandler movementHandler(facade);
+        CombatHandler combatHandler(facade);
+        EconomyHandler economyHandler(facade);
+        InfoHandler infoHandler(facade);
+        ServiceHandler serviceHandler(facade, factories);
+        check("setNext returns the linked handler", helpHandler.setNext(&movementHandler) == &movementHandler, results);
+        movementHandler.setNext(&combatHandler)->setNext(&economyHandler)->setNext(&infoHandler)->setNext(&serviceHandler);
+
+        HandleResult help = helpHandler.handle("help");
+        check("Help handler answers 'help' with the commands of the whole chain",
+            help.handled && !help.actionTaken && contains(help.message, "attack") && contains(help.message, "research") && contains(help.message, "status") && contains(help.message, "supply"), results);
+
+        HandleResult unknown = helpHandler.handle("dance");
+        check("An unknown command passes the whole chain and is reported",
+            !unknown.handled && !unknown.actionTaken && contains(unknown.message, "Unknown command"), results);
+        check("An empty command is not handled", !helpHandler.handle("   ").handled, results);
+
+        HandleResult attackList = helpHandler.handle("attack");
+        check("'attack' lists the targets without using an action", attackList.handled && !attackList.actionTaken, results);
+        check("'attack 99' is rejected", helpHandler.handle("attack 99").handled && !helpHandler.handle("attack 99").actionTaken, results);
+        HandleResult attackResult = helpHandler.handle("attack 1");
+        check("'attack 1' is passed to the combat handler and uses an action", attackResult.handled && attackResult.actionTaken && contains(attackResult.message, "Attack"), results);
+
+        string direction = neighbours[1].first > px ? "right" : neighbours[1].first < px ? "left" : neighbours[1].second > py ? "down" : "up";
+        HandleResult moveResult = helpHandler.handle("  " + direction + "  ");
+        check("A movement command is passed on to the movement handler (spaces ignored)", moveResult.handled && moveResult.actionTaken, results);
+        check("The movement command moved the hero", field.getX(player) == neighbours[1].first && field.getY(player) == neighbours[1].second, results);
+        HandleResult upperCase = helpHandler.handle("COLLECT");
+        check("Commands are case-insensitive and reach the economy handler", upperCase.handled && upperCase.actionTaken && contains(upperCase.message, "Resources at base"), results);
+
+        check("'research' without a building shows the usage", helpHandler.handle("research").handled && contains(helpHandler.handle("research").message, "Usage"), results);
+        HandleResult research = helpHandler.handle("research weaponsmith");
+        check("'research weaponsmith' is executed by a command through the chain", research.handled && research.actionTaken == playerBase->isBuildingResearched(BuildingType::Weaponsmith), results);
+        HandleResult build = helpHandler.handle("build hospital");
+        check("'build hospital' without research uses no action", build.handled && !build.actionTaken, results);
+
+        HandleResult statusResult = helpHandler.handle("status");
+        check("'status' is handled by the info handler", statusResult.handled && contains(statusResult.message, "Hero:"), results);
+        HandleResult supply = helpHandler.handle("supply 2 2");
+        check("The last handler of the chain receives 'supply'", supply.handled && !supply.actionTaken && contains(supply.message, "Distributed"), results);
+        check("'supply' with wrong arguments shows the usage", contains(helpHandler.handle("supply x").message, "Usage"), results);
+        check("'produce' with a wrong class number shows the usage", contains(helpHandler.handle("produce 99").message, "Usage"), results);
+        check("'create' of a unit for a full base is reported", contains(helpHandler.handle("create 1 4 4").message, "could not"), results);
+
+        HelpHandler shortHelp;
+        MovementHandler shortMovement(facade);
+        shortHelp.setNext(&shortMovement);
+        HandleResult shortUnknown = shortHelp.handle("supply 1 1");
+        check("A shorter chain reports commands it does not know", !shortUnknown.handled && contains(shortUnknown.message, "Unknown command"), results);
+        check("A shorter chain help lists only its own commands", !contains(shortHelp.handle("help").message, "supply") && contains(shortHelp.handle("help").message, "up / down"), results);
+
+        printSummary(results);
+    }
+
+    struct InteractiveWorld {
+        GameField field;
+        GameFacade facade;
+        PlayerBase* playerBase = nullptr;
+        Base* enemyBase = nullptr;
+        Base* emptyBase = nullptr;
+        Unit* player = nullptr;
+        Unit* enemy = nullptr;
+        int px = -1;
+        int py = -1;
+        vector<pair<int, int>> neighbours;
+        HelpHandler help;
+        MovementHandler movement;
+        CombatHandler combat;
+        EconomyHandler economy;
+        InfoHandler info;
+        ServiceHandler service;
+
+        InteractiveWorld(const vector<UnitFactory*>& factories, bool withHero)
+            : field(9, 9, 4), facade(field), movement(facade), combat(facade), economy(facade), info(facade), service(facade, factories) {
+            field.generateTerrain();
+
+            auto playerBaseOwner = make_unique<PlayerBase>("Player", BaseColor::Red);
+            playerBase = playerBaseOwner.get();
+            auto enemyBaseOwner = make_unique<Base>("Enemy 1", BaseColor::Green);
+            enemyBase = enemyBaseOwner.get();
+            auto emptyBaseOwner = make_unique<Base>("Enemy 2", BaseColor::Blue);
+            emptyBase = emptyBaseOwner.get();
+            field.addBase(std::move(playerBaseOwner), 0, 0);
+            field.addBase(std::move(enemyBaseOwner), 8, 0);
+            field.addBase(std::move(emptyBaseOwner), 8, 8);
+
+            help.setNext(&movement)->setNext(&combat)->setNext(&economy)->setNext(&info)->setNext(&service);
+            facade.setInputChain(&help);
+
+            const int dx[] = { 1, -1, 0, 0 };
+            const int dy[] = { 0, 0, 1, -1 };
+            for (int y = 0; y < field.getHeight() && px == -1; ++y)
+                for (int x = 0; x < field.getWidth() && px == -1; ++x) {
+                    if (!isFreeWalkableCell(field, x, y) || field.getTerrainAt(x, y)->getSymbol() != '.') continue;
+                    vector<pair<int, int>> found;
+                    for (int i = 0; i < 4; ++i)
+                        if (isFreeWalkableCell(field, x + dx[i], y + dy[i])) found.push_back({ x + dx[i], y + dy[i] });
+                    if (found.size() >= 2) { px = x; py = y; neighbours = found; }
+                }
+
+            if (px == -1 || !withHero) return;
+
+            facade.createUnit(playerBase, factories[0], px, py);
+            player = facade.getPlayerUnit();
+            facade.createUnit(enemyBase, factories[0], neighbours[0].first, neighbours[0].second);
+            enemy = enemyBase->getUnit();
+        }
+
+        HandleResult input(const string& text) {
+            string line = text;
+            return facade.processInput(line);
+        }
+    };
+
+    string directionTo(int fromX, int fromY, int toX, int toY) {
+        return toX > fromX ? "right" : toX < fromX ? "left" : toY > fromY ? "down" : "up";
+    }
+
+    string snapshot(InteractiveWorld& w) {
+        return to_string(w.field.getX(w.player)) + "," + to_string(w.field.getY(w.player)) + "," +
+            to_string(w.player->getHealthValue()) + "," + to_string(w.player->getArmorValue()) + "," +
+            to_string(w.enemy->getHealthValue()) + "," +
+            to_string(w.playerBase->getSwampResources()) + "," + to_string(w.playerBase->getPlainsResources()) + "," +
+            to_string(w.field.getUnitsCount()) + "," +
+            (w.field.getBuildingAt(w.px, w.py) != nullptr ? "B" : "-") +
+            (w.playerBase->isBuildingResearched(BuildingType::Hospital) ? "H" : "-") +
+            (w.playerBase->isBuildingResearched(BuildingType::Weaponsmith) ? "W" : "-") +
+            (w.playerBase->isBuildingResearched(BuildingType::Armorsmith) ? "A" : "-");
+    }
+
+    void testChainErrors(const vector<UnitFactory*>& factories) {
+        cout << "\n<<< CHAIN: UNKNOWN COMMANDS AND BAD ARGUMENTS >>>\n";
+        TestResults results;
+        if (factories.empty() || !factories[0]) { check("Factory available", false, results); printSummary(results); return; }
+
+        InteractiveWorld w(factories, true);
+        if (w.px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+
+        GameField bareField(3, 3, 1);
+        GameFacade bareFacade(bareField);
+        string bareLine = "help";
+        HandleResult noChain = bareFacade.processInput(bareLine);
+        check("processInput without a chain reports it and does nothing", !noChain.handled && !noChain.actionTaken && contains(noChain.message, "not set"), results);
+        HandleResult helpResult = w.input("help");
+        check("processInput passes the string to the first handler of the chain", helpResult.handled && contains(helpResult.message, "attack") && contains(helpResult.message, "supply"), results);
+
+        const string before = snapshot(w);
+
+        const string unknownCommands[] = { "dance", "fly 3 4", "move unit 1 to 2,2", "??", "upp" };
+        for (const string& command : unknownCommands) {
+            HandleResult result = w.input(command);
+            check("Unknown command '" + command + "' is reported and nothing changes",
+                !result.handled && !result.actionTaken && contains(result.message, "Unknown command") && snapshot(w) == before, results);
+        }
+        HandleResult empty = w.input("   ");
+        check("An empty command is not handled and nothing changes", !empty.handled && !empty.actionTaken && snapshot(w) == before, results);
+
+        const string badArguments[] = {
+            "up 5", "left right", "collect now", "heal me", "status 1", "units all", "buildings x", "help me",
+            "research", "research castle", "research hospital now", "build", "build hospital at 3,3",
+            "attack x", "attack 1 2", "attack 0", "attack 99",
+            "supply x", "supply 1", "supply 1 2 3", "create 99 1 1", "create 1 a b", "create 1 1", "produce 0", "produce x"
+        };
+        for (const string& command : badArguments) {
+            HandleResult result = w.input(command);
+            check("Bad argument '" + command + "' gives 'Invalid argument' and changes nothing",
+                result.handled && !result.actionTaken && contains(result.message, "Invalid argument") &&
+                !contains(result.message, "Unknown command") && snapshot(w) == before, results);
+        }
+
+        printSummary(results);
+    }
+
+    void testRepeatedEventsAndMissingResources(const vector<UnitFactory*>& factories) {
+        cout << "\n<<< REPEATED EVENTS, MISSING RESOURCES AND FREE POSITION >>>\n";
+        TestResults results;
+        if (factories.empty() || !factories[0]) { check("Factory available", false, results); printSummary(results); return; }
+
+        InteractiveWorld w(factories, true);
+        if (w.px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+        PlayerBase* base = w.playerBase;
+
+        string before = snapshot(w);
+        HandleResult research = w.input("research hospital");
+        check("Research without resources is refused and costs nothing", research.handled && !research.actionTaken && !base->isBuildingResearched(BuildingType::Hospital) && snapshot(w) == before, results);
+        HandleResult buildNotResearched = w.input("build armorsmith");
+        check("Building something that is not researched is refused without side effects", buildNotResearched.handled && !buildNotResearched.actionTaken && snapshot(w) == before, results);
+
+        w.input("supply 1 0");
+        before = snapshot(w);
+        HandleResult poorResearch = w.input("research armorsmith");
+        check("Research with too few resources is refused and nothing is spent", !poorResearch.actionTaken && base->getSwampResources() == 1 && snapshot(w) == before, results);
+
+        w.input("supply 6 0");
+        check("Resources were distributed once", base->getSwampResources() == 7, results);
+        HandleResult firstResearch = w.input("research armorsmith");
+        check("The first research is accepted and pays 2 swamp", firstResearch.actionTaken && base->isBuildingResearched(BuildingType::Armorsmith) && base->getSwampResources() == 5, results);
+        before = snapshot(w);
+        HandleResult secondResearch = w.input("research armorsmith");
+        check("The repeated research is refused and pays nothing", !secondResearch.actionTaken && snapshot(w) == before, results);
+
+        int armorBefore = w.player->getArmorValue();
+        HandleResult firstBuild = w.input("build armorsmith");
+        check("The first build is accepted, pays 5 swamp and boosts armor by 5",
+            firstBuild.actionTaken && w.field.getBuildingAt(w.px, w.py) != nullptr && base->getSwampResources() == 0 && w.player->getArmorValue() == armorBefore + 5, results);
+        before = snapshot(w);
+        HandleResult secondBuild = w.input("build armorsmith");
+        check("The repeated build on the same cell is refused and does not boost again", !secondBuild.actionTaken && snapshot(w) == before, results);
+
+        w.input("status");
+        w.input("status");
+        check("Showing the status does not boost the armor again", w.player->getArmorValue() == armorBefore + 5, results);
+
+        w.player->takeDamage(w.player->getMaxHealthValue() * 6 / 10, false, true);
+        w.field.relocateUnit(w.player, 0, 0);
+        int damaged = w.player->getHealthValue();
+        w.input("heal");
+        int healed = w.player->getHealthValue();
+        check("Healing at the base restores health but not above the maximum", healed > damaged && healed <= w.player->getMaxHealthValue(), results);
+        w.input("heal");
+        check("A repeated heal in the same visit restores nothing", w.player->getHealthValue() == healed, results);
+        w.field.relocateUnit(w.player, w.px, w.py);
+
+        before = snapshot(w);
+        string towardsEnemy = directionTo(w.px, w.py, w.neighbours[0].first, w.neighbours[0].second);
+        HandleResult occupiedMove = w.input(towardsEnemy);
+        check("A move onto an occupied cell is rejected without side effects",
+            occupiedMove.handled && !occupiedMove.actionTaken && contains(occupiedMove.message, "blocked") && snapshot(w) == before &&
+            w.field.getUnitAt(w.px, w.py) == w.player && w.field.getUnitAt(w.neighbours[0].first, w.neighbours[0].second) == w.enemy, results);
+
+        w.field.relocateUnit(w.player, 0, 0);
+        before = snapshot(w);
+        HandleResult outsideMove = w.input("up");
+        check("A move outside the field is rejected without side effects", outsideMove.handled && !outsideMove.actionTaken && snapshot(w) == before, results);
+        w.field.relocateUnit(w.player, w.px, w.py);
+
+        int unitsBefore = w.field.getUnitsCount();
+        check("Creating a unit on an occupied cell fails", !w.facade.createUnit(w.emptyBase, factories[0], w.px, w.py), results);
+        check("The failed create did not occupy any limit", w.emptyBase->getCurrentUnitsCount() == 0 && w.field.getUnitsCount() == unitsBefore, results);
+        HandleResult createFull = w.input("create 1 " + to_string(w.neighbours[1].first) + " " + to_string(w.neighbours[1].second));
+        check("'create' for a base that already has a unit is refused without side effects", createFull.handled && !createFull.actionTaken && w.field.getUnitsCount() == unitsBefore, results);
+        int enemyBaseUnits = w.enemyBase->getCurrentUnitsCount();
+        int fieldUnits = w.field.getUnitsCount();
+        w.enemy->takeDamage(100000, false, true);
+        w.facade.resolveDeaths();
+        w.facade.resolveDeaths();
+        check("A dead unit frees the base limit exactly once", enemyBaseUnits == 1 && w.enemyBase->getCurrentUnitsCount() == 0 && w.field.getUnitsCount() == fieldUnits - 1, results);
+        HandleResult noTarget = w.input("attack 1");
+        check("Attacking after the target died is refused", noTarget.handled && !noTarget.actionTaken && contains(noTarget.message, "No targets"), results);
+
+        int unitsNow = w.field.getUnitsCount();
+        check("Creating a unit on a free cell works", w.facade.createUnit(w.emptyBase, factories[0], w.neighbours[1].first, w.neighbours[1].second) &&
+            w.emptyBase->getCurrentUnitsCount() == 1 && w.field.getUnitsCount() == unitsNow + 1, results);
+
+        printSummary(results);
+    }
+
+    void testInteractiveScenarios(const vector<UnitFactory*>& factories) {
+        cout << "\n<<< INTERACTIVE SCENARIOS >>>\n";
+        TestResults results;
+        if (factories.empty() || !factories[0]) { check("Factory available", false, results); printSummary(results); return; }
+
+        {
+            InteractiveWorld w(factories, true);
+            if (w.px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+
+            HandleResult units = w.input("units");
+            check("Scenario 1: 'units' shows the units without using an action", units.handled && !units.actionTaken, results);
+            HandleResult status = w.input("status");
+            check("Scenario 1: 'status' shows the hero and the resources", contains(status.message, "Hero: " + w.player->getType()) && contains(status.message, "Resources: swamp = 0, plains = 0"), results);
+
+            int enemyHealth = w.enemy->getHealthValue();
+            HandleResult list = w.input("attack");
+            check("Scenario 1: 'attack' lists the targets without using an action", list.handled && !list.actionTaken, results);
+            HandleResult attack = w.input("attack 1");
+            check("Scenario 1: 'attack 1' hits the enemy with the existing damage formula", attack.actionTaken && w.enemy->getHealthValue() <= enemyHealth, results);
+
+            string direction = directionTo(w.px, w.py, w.neighbours[1].first, w.neighbours[1].second);
+            HandleResult move = w.input(direction);
+            check("Scenario 1: '" + direction + "' moves the hero onto the free cell",
+                move.actionTaken && w.field.getX(w.player) == w.neighbours[1].first && w.field.getY(w.player) == w.neighbours[1].second, results);
+        }
+
+        {
+            InteractiveWorld w(factories, true);
+            if (w.px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+            PlayerBase* base = w.playerBase;
+
+            w.input("supply 7 3");
+            check("Scenario 2: 'supply 7 3' distributes the resources to the base", base->getSwampResources() == 7 && base->getPlainsResources() == 3, results);
+            HandleResult research = w.input("research armorsmith");
+            check("Scenario 2: 'research armorsmith' pays 2 swamp", research.actionTaken && base->getSwampResources() == 5 && base->isBuildingResearched(BuildingType::Armorsmith), results);
+            int armorBefore = w.player->getArmorValue();
+            HandleResult build = w.input("build armorsmith");
+            check("Scenario 2: 'build armorsmith' builds on the hero's cell and boosts the armor",
+                build.actionTaken && w.field.getBuildingAt(w.px, w.py) != nullptr && w.player->getArmorValue() == armorBefore + 5 && base->getSwampResources() == 0, results);
+            HandleResult collect = w.input("collect");
+            check("Scenario 2: 'collect' adds a plains resource", collect.actionTaken && base->getPlainsResources() == 4, results);
+            HandleResult buildings = w.input("buildings");
+            check("Scenario 2: 'buildings' shows the buildings without using an action", buildings.handled && !buildings.actionTaken, results);
+            check("Scenario 2: 'status' shows the final resources", contains(w.input("status").message, "swamp = 0, plains = 4"), results);
+        }
+
+        {
+            InteractiveWorld w(factories, false);
+            if (w.px == -1) { check("Test layout found", false, results); printSummary(results); return; }
+            PlayerBase* base = w.playerBase;
+
+            bool canProduce = false;
+            const int dx[] = { 1, -1, 0, 0 };
+            const int dy[] = { 0, 0, 1, -1 };
+            for (int i = 0; i < 4; ++i)
+                if (isFreeWalkableCell(w.field, dx[i], dy[i])) canProduce = true;
+
+            HandleResult produce = w.input("produce 1");
+            bool produced = base->getUnit() != nullptr;
+            check("Scenario 3: 'produce 1' produces a unit next to the base when a cell is free", produce.handled && !produce.actionTaken && produced == canProduce, results);
+
+            if (produced) {
+                Unit* hero = w.facade.getPlayerUnit();
+                check("Scenario 3: the produced unit is the hero and stands next to the base", hero == base->getUnit() && w.field.getX(hero) + w.field.getY(hero) == 1, results);
+
+                int unitsBefore = w.field.getUnitsCount();
+                HandleResult second = w.input("produce 1");
+                check("Scenario 3: a second 'produce 1' is refused without side effects", second.handled && w.field.getUnitsCount() == unitsBefore && base->getCurrentUnitsCount() == 1, results);
+
+                hero->takeDamage(hero->getMaxHealthValue() * 6 / 10, false, true);
+                w.field.relocateUnit(hero, 0, 0);
+                int damaged = hero->getHealthValue();
+                w.input("heal");
+                check("Scenario 3: 'heal' at the base restores health up to the maximum at most", hero->getHealthValue() > damaged && hero->getHealthValue() <= hero->getMaxHealthValue(), results);
+                int healed = hero->getHealthValue();
+                w.input("heal");
+                check("Scenario 3: a second 'heal' in the same visit restores nothing", hero->getHealthValue() == healed, results);
+            }
+        }
 
         printSummary(results);
     }
@@ -920,6 +1359,10 @@ void runAllTests(const vector<UnitFactory*>& factories) {
     testCopyMoveIterators(factories);
     testBuildingFactory();
     testResourcesAndBuildings(factories);
+    testFacadeCommandsChain(factories);
+    testChainErrors(factories);
+    testRepeatedEventsAndMissingResources(factories);
+    testInteractiveScenarios(factories);
 
     cout << "\nAll test groups finished.\n";
 }
@@ -937,6 +1380,10 @@ void runTestMenu(const vector<UnitFactory*>& factories) {
             << "8. Building Factory and cloning\n"
             << "9. Player resources and buildings\n"
             << "10. Run All Tests\n"
+            << "11. Facade, Commands and Chain of Responsibility\n"
+            << "12. Chain: unknown commands and bad arguments\n"
+            << "13. Repeated events, missing resources and free position\n"
+            << "14. Interactive scenarios\n"
             << "0. Back\n"
             << "\nChoice: ";
 
@@ -960,6 +1407,10 @@ void runTestMenu(const vector<UnitFactory*>& factories) {
         case 8: testBuildingFactory(); break;
         case 9: testResourcesAndBuildings(factories); break;
         case 10: runAllTests(factories); break;
+        case 11: testFacadeCommandsChain(factories); break;
+        case 12: testChainErrors(factories); break;
+        case 13: testRepeatedEventsAndMissingResources(factories); break;
+        case 14: testInteractiveScenarios(factories); break;
         case 0: return;
         default:
             cout << "Invalid choice!\n";

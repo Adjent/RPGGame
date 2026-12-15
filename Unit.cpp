@@ -1,10 +1,8 @@
 #include <cmath>
 #include <algorithm>
-#include <string>
 
 #include "Unit.h"
 #include "GameField.h"
-#include "Building.h"
 
 Unit::Unit(int id, int h, int a, int atkDmg, int atkRange) : id(id), health(h), armor(a), attack(atkDmg, atkRange), isCursed(false), isBleeding(false), destructionNotified(false) {
 }
@@ -21,47 +19,30 @@ Unit::Unit(const Unit& other)
 
 Unit::~Unit() {
     if (!destructionNotified) {
-        notifyObservers(UnitEvent::Destroyed);
+        notifyObservers(Event::Removed);
         destructionNotified = true;
     }
 }
 
-void Unit::addObserver(IUnitObserver* observer) {
+void Unit::addObserver(IObserver* observer) {
     if (observer && std::find(observers.begin(), observers.end(), observer) == observers.end())
         observers.push_back(observer);
 }
 
-void Unit::removeObserver(IUnitObserver* observer) {
+void Unit::removeObserver(IObserver* observer) {
     observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
 }
 
-void Unit::notifyObservers(UnitEvent event, int value) {
-    std::vector<IUnitObserver*> currentObservers = observers;
-    for (IUnitObserver* observer : currentObservers) {
+void Unit::notifyObservers(Event event, int value) {
+    std::vector<IObserver*> currentObservers = observers;
+    for (IObserver* observer : currentObservers) {
         if (observer && std::find(observers.begin(), observers.end(), observer) != observers.end())
-            observer->onUnitEvent(this, event, value);
+            observer->onEvent(this, event, value);
     }
 }
 
 void Unit::reduceArmor(int amount) {
     armor.decrease(amount);
-}
-
-bool Unit::attackTarget(Unit* target, GameField* field) {
-    if (!target || !field || target->isDead() || isDead())return false;
-
-    int distance = std::abs(field->getX(this) - field->getX(target)) + std::abs(field->getY(this) - field->getY(target));
-    if (distance > attack.getRange()) {
-        std::cout << getType() << " #" << id << " can't hit " << target->getType() << " #" << target->getId() << " too far (Current distance: " << distance << ", Max range: " << attack.getRange() << ")\n";
-        return false;
-    }
-
-    int targetX = field->getX(target);
-    int targetY = field->getY(target);
-    const Terrain* targetTerrain = field->getTerrainAt(targetX, targetY);
-    bool ignoreArmor = targetTerrain != nullptr && targetTerrain->ignoresArmor();
-    target->takeDamage(attack.getValue(), true, ignoreArmor);
-    return true;
 }
 
 void Unit::takeDamage(int rawDamage, bool applyCurse, bool ignoreArmor) {
@@ -75,10 +56,10 @@ void Unit::takeDamage(int rawDamage, bool applyCurse, bool ignoreArmor) {
 
     int finalDamage = (ignoreArmor || isInSwamp) ? rawDamage : armor.reduceDamage(rawDamage);
     health.decrease(finalDamage);
-    notifyObservers(UnitEvent::Damaged, finalDamage);
+    notifyObservers(Event::Damaged, finalDamage);
 
     if (isDead() && !destructionNotified) {
-        notifyObservers(UnitEvent::Destroyed);
+        notifyObservers(Event::Destroyed);
         destructionNotified = true;
     }
 }
@@ -91,24 +72,13 @@ void Unit::printInfo() const {
         << ", AttackRange: " << attack.getRange() << "]\n";
 }
 
-bool Unit::move(GameField* field, int newX, int newY) {
-    if (!field || isDead())
-        return false;
-
-    if (newX < 0 || newX >= field->getWidth() ||
-        newY < 0 || newY >= field->getHeight()) {
-        return false;
-    }
-
-    if (field->getUnitAt(newX, newY) != nullptr)
-        return false;
-
-    return field->updatePosition(this, newX, newY);
+MoveResult Unit::move(GameField* field, int newX, int newY) {
+    if (!field || isDead()) return {};
+    return field->getMediator().moveUnit(*field, this, newX, newY);
 }
 
 int Unit::heal(int amount) {
-    if (amount <= 0 || isDead())
-        return 0;
+    if (amount <= 0 || isDead()) return 0;
     int oldHealth = health.getValue();
     health.increase(amount);
     return health.getValue() - oldHealth;
@@ -132,19 +102,4 @@ void Unit::increaseMaxHealth(int amount) {
 
 void Unit::decreaseMaxHealth(int amount) { 
     health.decreaseMaxAndCurrent(amount); 
-}
-
-bool Unit::attackBuilding(Building* building, GameField* field) {
-    if (!building || !field || building->isDestroyed() || isDead())
-        return false;
-
-    int distance = std::abs(field->getX(this) - field->getX(building)) + std::abs(field->getY(this) - field->getY(building));
-    if (distance > attack.getRange()) {
-        std::cout << getType() << " #" << id << " can't hit " << buildingTypeToString(building->getType()) << " building (Current distance: " << distance << ", Max range: " << attack.getRange() << ")\n";
-        return false;
-    }
-    building->takeDamage(attack.getValue());
-    std::cout << getType() << " #" << id << " attacks " << buildingTypeToString(building->getType()) << " building!\n" << buildingTypeToString(building->getType()) << " building remaining HP: " << building->getHealth() << '\n';
-
-    return true;
 }

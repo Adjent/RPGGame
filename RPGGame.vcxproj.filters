@@ -64,6 +64,21 @@
     <Filter Include="Исходные файлы\Building">
       <UniqueIdentifier>{e0d1a7d9-4d25-46ba-9941-cc7e819acfee}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Файлы заголовков\Command">
+      <UniqueIdentifier>{6be729b4-d2a0-4344-82de-00e354056279}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Command">
+      <UniqueIdentifier>{a0e97b28-0977-4d6d-8e5d-57767eebc1e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Handler">
+      <UniqueIdentifier>{565e8d7d-bef1-4692-a10c-05ed44aacf90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Handler">
+      <UniqueIdentifier>{50e0c097-4287-48c1-9029-a0f9a546e463}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Observer">
+      <UniqueIdentifier>{b332bc08-8973-44be-941d-7c3999b35caf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -165,9 +180,6 @@
     <ClCompile Include="Armorsmith.cpp">
       <Filter>Исходные файлы\Building</Filter>
     </ClCompile>
-    <ClCompile Include="BuildingFactory.cpp">
-      <Filter>Исходные файлы\Building</Filter>
-    </ClCompile>
     <ClCompile Include="Building.cpp">
       <Filter>Исходные файлы\Building</Filter>
     </ClCompile>
@@ -182,6 +194,72 @@
     </ClCompile>
     <ClCompile Include="Weaponsmith.cpp">
       <Filter>Исходные файлы\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="GameMediator.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFactory.cpp">
+      <Filter>Исходные файлы\Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="AttackCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="GameFacade.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildBuildingCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="CollectResourcesCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="CreateUnitCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="DistributeResourcesCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="HealCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="MoveCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="ProduceUnitCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="ResearchCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="ShowBuildingsCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="ShowUnitsCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="StatusCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="CombatHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="EconomyHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="HelpHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="InfoHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="MovementHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="ServiceHandler.cpp">
+      <Filter>Исходные файлы\Handler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -254,9 +332,6 @@
     <ClInclude Include="Attack.h">
       <Filter>Файлы заголовков\stats</Filter>
     </ClInclude>
-    <ClInclude Include="Observer.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="MovementStrategy.h">
       <Filter>Файлы заголовков\Strategy</Filter>
     </ClInclude>
@@ -296,9 +371,6 @@
     <ClInclude Include="NeutralObject.h">
       <Filter>Файлы заголовков\NeutralObject</Filter>
     </ClInclude>
-    <ClInclude Include="Observable.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="TerrainMap.h">
       <Filter>Файлы заголовков\Terry</Filter>
     </ClInclude>
@@ -314,9 +386,6 @@
     <ClInclude Include="Building.h">
       <Filter>Файлы заголовков\Building</Filter>
     </ClInclude>
-    <ClInclude Include="BuildingFactory.h">
-      <Filter>Файлы заголовков\Building</Filter>
-    </ClInclude>
     <ClInclude Include="GameField.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
@@ -328,6 +397,84 @@
     </ClInclude>
     <ClInclude Include="Weaponsmith.h">
       <Filter>Файлы заголовков\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="GameMediator.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="MoveResult.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingFactory.h">
+      <Filter>Файлы заголовков\Factory</Filter>
+    </ClInclude>
+    <ClInclude Include="Command.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="GameFacade.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildBuildingCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="AttackCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="CollectResourcesCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="CreateUnitCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DistributeResourcesCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="HealCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="MoveCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="ProduceUnitCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="ResearchCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="ShowBuildingsCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="ShowUnitsCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="StatusCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="Handler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="Observable.h">
+      <Filter>Файлы заголовков\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="Observer.h">
+      <Filter>Файлы заголовков\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="CombatHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="EconomyHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="HelpHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="InfoHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="MovementHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="ServiceHandler.h">
+      <Filter>Файлы заголовков\Handler</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

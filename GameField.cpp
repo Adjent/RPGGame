@@ -10,7 +10,6 @@
 #include "UnitFactory.h"
 #include "Colors.h"
 #include "TerrainProxy.h"
-#include "BuildingFactory.h"
 
 void printBaseSymbol(BaseColor color) {
     switch (color) {
@@ -125,9 +124,7 @@ void printBuildingSymbol(BuildingType type, BaseColor color) {
 GameField::GameField(int w, int h, int maxU) : terrainMap(w, h), width(w), height(h), maxUnits(maxU), currentUnitsCount(0) {
     grid.resize(height, std::vector<Unit*>(width, nullptr));
     neutralObjects.resize(height);
-
-    for (int y = 0; y < height; ++y)
-        neutralObjects[y].resize(width);
+    for (int y = 0; y < height; ++y)neutralObjects[y].resize(width);
 }
 
 GameField::~GameField() {
@@ -151,7 +148,6 @@ void GameField::clear() {
 
     playerUnit = nullptr;
     currentUnitsCount = 0;
-    lastInteractionMessage.clear();
 }
 
 
@@ -256,8 +252,6 @@ void GameField::copyFrom(const GameField& other) {
         buildings.push_back(std::move(clonedBuilding));
         buildingPositions[clonedBuildingPtr] = { x, y };
     }
-
-    lastInteractionMessage = other.lastInteractionMessage;
 }
 
 GameField::GameField(const GameField& other)
@@ -286,7 +280,6 @@ GameField::GameField(GameField&& other) noexcept
     positions(std::move(other.positions)),
     terrainMap(std::move(other.terrainMap)),
     neutralObjects(std::move(other.neutralObjects)),
-    lastInteractionMessage(std::move(other.lastInteractionMessage)),
     buildings(std::move(other.buildings)),
     buildingPositions(std::move(other.buildingPositions)),
     width(other.width),
@@ -322,7 +315,6 @@ GameField& GameField::operator=(GameField&& other) noexcept {
 
         terrainMap = std::move(other.terrainMap);
         neutralObjects = std::move(other.neutralObjects);
-        lastInteractionMessage = std::move(other.lastInteractionMessage);
 
         width = other.width;
         height = other.height;
@@ -336,9 +328,7 @@ GameField& GameField::operator=(GameField&& other) noexcept {
         other.currentUnitsCount = 0;
         other.playerUnit = nullptr;
         other.terrainMap.clear();
-
     }
-
     return *this;
 }
 
@@ -399,16 +389,12 @@ bool GameField::addUnit(std::unique_ptr<Unit> unit, int x, int y) {
 }
 
 bool GameField::removeUnit(Unit* unit) {
-    if (unit == nullptr)
-        return false;
+    if (unit == nullptr)return false;
     auto it = positions.find(unit);
-
-    if (it == positions.end())
-        return false;
+    if (it == positions.end())return false;
 
     int x = it->second.first;
     int y = it->second.second;
-
     grid[y][x] = nullptr;
     positions.erase(it);
 
@@ -423,40 +409,15 @@ bool GameField::removeUnit(Unit* unit) {
     return false;
 }
 
-bool GameField::removeUnitID(int unitId) {
-    for (const auto& unit : units) {
-        if (unit->getId() == unitId) {
-            removeUnit(unit.get());
-            return true;
-        }
-    }
-    return false;
-}
-bool GameField::updatePosition(Unit* unit, int newX, int newY) {
-    lastInteractionMessage.clear();
-    if (unit == nullptr)
-        return false;
-    if (newX < 0 || newX >= width || newY < 0 || newY >= height) {
-        return false;
-    }
-    if (grid[newY][newX] != nullptr)
-        return false;
-
-    Terrain* currentTerrain = getTerrainAt(newX, newY);
-    if (currentTerrain == nullptr || !currentTerrain->canEnter())
-        return false;
+bool GameField::relocateUnit(Unit* unit, int x, int y) {
+    if (unit == nullptr || x < 0 || x >= width || y < 0 || y >= height)return false;
+    if (grid[y][x] != nullptr)return false;
     auto it = positions.find(unit);
-    if (it == positions.end())
-        return false;
+    if (it == positions.end())return false;
 
-    int oldX = it->second.first;
-    int oldY = it->second.second;
-    grid[oldY][oldX] = nullptr;
-    grid[newY][newX] = unit;
-    positions[unit] = { newX, newY };
-
-    unit->setInSwamp(currentTerrain->getSymbol() == '~');
-    lastInteractionMessage = interactWithNeutralObject(unit, newX, newY);
+    grid[it->second.second][it->second.first] = nullptr;
+    grid[y][x] = unit;
+    it->second = { x, y };
     return true;
 }
 
@@ -495,8 +456,20 @@ bool GameField::isEmpty() const {
     return currentUnitsCount == 0;
 }
 
+int GameField::getDistance(Unit* from, Unit* to) const {
+    return std::abs(getX(from) - getX(to)) + std::abs(getY(from) - getY(to));
+}
+
+int GameField::getDistance(Unit* from, Building* to) const {
+    return std::abs(getX(from) - getX(to)) + std::abs(getY(from) - getY(to));
+}
+
 void GameField::setPlayerUnit(Unit* unit) {
     playerUnit = unit;
+}
+
+Unit* GameField::getPlayerUnit() const {
+    return playerUnit;
 }
 
 void GameField::printAllUnitsInfo() const {
@@ -514,20 +487,6 @@ void GameField::printAllUnitsInfo() const {
     }
     else {
         std::cout << "Total units: " << count << "\n";
-    }
-}
-
-void GameField::removeDeadUnits() {
-    std::vector<Unit*> deadUnits;
-
-    for (Unit* u : *this) {
-        if (u->isDead()) {
-            deadUnits.push_back(u);
-        }
-    }
-
-    for (Unit* dead : deadUnits) {
-        removeUnit(dead);
     }
 }
 
@@ -596,14 +555,10 @@ GameField::Iterator GameField::end() const {
 
 //bases
 bool GameField::addBase(std::unique_ptr<Base> base, int x, int y) {
-    if (!base)
-        return false;
-
-    if (x < 0 || x >= width || y < 0 || y >= height)
-        return false;
+    if (!base)return false;
+    if (x < 0 || x >= width || y < 0 || y >= height)return false;
     for (const auto& pair : basePositions) {
-        if (pair.second.first == x && pair.second.second == y)
-            return false;
+        if (pair.second.first == x && pair.second.second == y)return false;
     }
 
     Base* basePtr = base.get();
@@ -620,61 +575,31 @@ PlayerBase* GameField::getPlayerBase() const {
             return static_cast<PlayerBase*>(base.get());
         }
     }
-
     return nullptr;
+}
+
+const std::vector<std::unique_ptr<Base>>& GameField::getBases() const {
+    return bases;
 }
 
 Base* GameField::getBaseAt(int x, int y) const {
     for (const auto& pair : basePositions) {
-        if (pair.second.first == x && pair.second.second == y)
-            return pair.first;
+        if (pair.second.first == x && pair.second.second == y)return pair.first;
     }
-
     return nullptr;
 }
 
-int GameField::getBaseX(Base* base) const {
+int GameField::getX(Base* base) const {
     auto it = basePositions.find(base);
     return it == basePositions.end() ? -1 : it->second.first;
 }
 
-int GameField::getBaseY(Base* base) const {
+int GameField::getY(Base* base) const {
     auto it = basePositions.find(base);
     return it == basePositions.end() ? -1 : it->second.second;
 }
 
 //buildings
-bool GameField::collectResource(Unit* unit, std::string& message) {
-    if (!unit || unit != playerUnit) {
-        message = "Only the player can collect resources.";
-        return false;
-    }
-    int x = getX(unit);
-    int y = getY(unit);
-
-    if (x < 0 || y < 0)return false;
-
-    Terrain* terrain = getTerrainAt(x, y);
-    PlayerBase* playerBase = getPlayerBase();
-
-    if (!terrain || !playerBase)
-        return false;
-    if (terrain->getSymbol() == '~') {
-        playerBase->addSwampResource();
-        message = "Collected 1 swamp resource. It was added directly to your base.";
-    }
-    else if (terrain->getSymbol() == '.') {
-        playerBase->addPlainsResource();
-        message = "Collected 1 plains resource. It was added directly to your base.";
-    }
-    else {
-        message = "Resources can only be collected on plains or swamp.";
-        return false;
-    }
-
-    return true;
-}
-
 int GameField::getX(Building* building) const {
     auto it = buildingPositions.find(building);
     return it != buildingPositions.end() ? it->second.first : -1;
@@ -685,18 +610,11 @@ int GameField::getY(Building* building) const {
     return it != buildingPositions.end() ? it->second.second : -1;
 }
 
-void GameField::updateBuildingPosition(Building* building, int x, int y) {
-    if (building == nullptr)return;
-    if (x < 0 || x >= width || y < 0 || y >= height)return;
-    buildingPositions[building] = { x, y };
-}
-
 bool GameField::isCellAvailableForBuilding(int x, int y) const {
     if (x < 0 || x >= width || y < 0 || y >= height)return false;
     Unit* unit = grid[y][x];
     if (unit != nullptr && unit != playerUnit)return false;
     if (getBaseAt(x, y) != nullptr)return false;
-    
 
     Building* existing = getBuildingAt(x, y);
 
@@ -706,105 +624,6 @@ bool GameField::isCellAvailableForBuilding(int x, int y) const {
 
     return terrain != nullptr && terrain->canEnter();
 }
-
-
-bool GameField::buildPlayerBuilding(
-    BuildingType type,
-    int x,
-    int y,
-    std::string& message
-) {
-    PlayerBase* base = getPlayerBase();
-
-    if (!base || base->isDestroyed()) {
-        message = "Player base is unavailable.";
-        return false;
-    }
-
-    if (!base->isBuildingResearched(type)) {
-        message = "You must research this building first.";
-        return false;
-    }
-
-    if (!isCellAvailableForBuilding(x, y)) {
-        message = "This cell is not available for building.";
-        return false;
-    }
-
-    if (getX(playerUnit) != x || getY(playerUnit) != y) {
-        message = "You can only build on your current position.";
-        return false;
-    }
-
-    if (x < 0 || x >= width || y < 0 || y >= height) {
-        message = "Invalid building position.";
-        return false;
-    }
-
-    if (getBaseAt(x, y) != nullptr) {
-        message = "You cannot build on a base.";
-        return false;
-    }
-
-    Building* existing = getBuildingAt(x, y);
-
-    if (existing != nullptr && !existing->isDestroyed()) {
-        message = "There is already a building here.";
-        return false;
-    }
-
-    Terrain* terrain = getTerrainAt(x, y);
-
-    if (!terrain || !terrain->canEnter()) {
-        message = "You cannot build on this terrain.";
-        return false;
-    }
-    int swampCost = 0;
-    int plainsCost = 0;
-
-    switch (type) {
-    case BuildingType::Armorsmith:
-        swampCost = 5;
-        break;
-    case BuildingType::Weaponsmith:
-        plainsCost = 5;
-        break;
-    case BuildingType::Hospital:
-        swampCost = 2;
-        plainsCost = 2;
-        break;
-    default:
-        message = "Invalid building type.";
-        return false;
-    }
-
-    if (!base->hasEnoughResources(swampCost, plainsCost)) {
-        message = "Not enough resources for this building.";
-        return false;
-    }
-    if (!playerUnit || playerUnit->isDead()) {
-        message = "Player unit is unavailable.";
-        return false;
-    }
-
-    std::unique_ptr<Building> newBuilding =BuildingFactory::create(type, base, playerUnit);
-
-    if (!newBuilding) {
-        message = "Failed to create building.";
-        return false;
-    }
-    if (!base->spendResources(swampCost, plainsCost)) {
-        message = "Not enough resources for this building.";
-        return false;
-    }
-
-    Building* buildingPtr = newBuilding.get();
-    buildings.push_back(std::move(newBuilding));
-    buildingPositions[buildingPtr] = { x, y };
-    message = "Building constructed successfully!";
-    return true;
-}
-
 
 bool GameField::addBuilding(
     std::unique_ptr<Building> building,
@@ -857,40 +676,6 @@ bool GameField::removeBuilding(Building* building) {
     return false;
 }
 
-
-void GameField::generateEnemyBuildings(
-    const std::vector<Base*>& enemyBases
-) {
-    for (int i = 0; i < enemyBases.size(); ++i) {
-        Base* enemyBase = enemyBases[i];
-        if (!enemyBase || enemyBase->isDestroyed())
-            continue;
-
-        int corner = i + 1;
-        bool placed = false;
-
-        for (int attempt = 0; attempt < width * height * 4 && !placed; ++attempt) {
-            int x = rand() % width;
-            int y = rand() % height;
-            bool correctQuarter = false;
-
-            if (corner == 1)correctQuarter = x >= width / 2 && y >= height / 2;
-            if (corner == 2)correctQuarter = x >= width / 2 && y < height / 2;
-            if (corner == 3)correctQuarter = x < width / 2 && y >= height / 2;
-            if (!correctQuarter || !isCellAvailableForBuilding(x, y))continue;
-
-            BuildingType type = static_cast<BuildingType>(rand() % 3);
-
-            std::unique_ptr<Building> building = BuildingFactory::create(type, enemyBase, enemyBase->getUnit());
-
-            placed = addBuilding(std::move(building), x, y);
-        }
-
-        if (!placed) {std::cout << "Warning: could not place a building for " << enemyBase->getName() << "\n";}
-    }
-}
-
-
 void GameField::printBuildingsInfo() const {
     std::cout << "\n<<< BUILDINGS INFO >>>\n";
     if (buildings.empty()) {
@@ -912,8 +697,7 @@ void GameField::printBuildingsInfo() const {
             std::cout << "Armorsmith";
             break;
         }
-        std::cout << "\nPosition: (" << x << ", " << y << ")"
-            << "\nHealth: " << building->getHealth();
+        std::cout << "\nPosition: (" << x << ", " << y << ")" << "\nHealth: " << building->getHealth();
 
         Base* ownerBase = building->getOwnerBase();
         if (ownerBase) {
@@ -921,9 +705,7 @@ void GameField::printBuildingsInfo() const {
         }
         Unit* ownerUnit = building->getOwnerUnit();
         if (ownerUnit) {
-            std::cout << "\nOwner unit: "
-                << ownerUnit->getType()
-                << "#" << ownerUnit->getId();
+            std::cout << "\nOwner unit: " << ownerUnit->getType() << "#" << ownerUnit->getId();
         }
         std::cout << "\n";
     }
@@ -983,38 +765,16 @@ void GameField::generateNeutralObjects() {
         << placed << "/10\n";
 }
 
-std::string GameField::interactWithNeutralObject(Unit* unit, int x, int y) {
-    if (unit == nullptr)
-        return "";
-    if (neutralObjects[y][x] == nullptr)
-        return "";
-
-    std::string message = neutralObjects[y][x]->apply(unit);
-
-    if (neutralObjects[y][x]->disappearsAfterUse()) {
-        neutralObjects[y][x].reset();
-    }
-    return message;
+NeutralObject* GameField::getNeutralObjectAt(int x, int y) const {
+    if (x < 0 || x >= width || y < 0 || y >= height)return nullptr;
+    return neutralObjects[y][x].get();
 }
 
-std::string GameField::getLastInteractionMessage() const {
-    return lastInteractionMessage;
+void GameField::removeNeutralObjectAt(int x, int y) {
+    if (x < 0 || x >= width || y < 0 || y >= height)return;
+    neutralObjects[y][x].reset();
 }
 
-void GameField::clearLastInteractionMessage() {
-    lastInteractionMessage.clear();
-}
-
-void GameField::removeDestroyedBuildings() {
-    std::vector<Building*> destroyedBuildings;
-
-    for (const auto& building : buildings) {
-        if (building->isDestroyed()) {
-            destroyedBuildings.push_back(building.get());
-        }
-    }
-
-    for (Building* building : destroyedBuildings) {
-        removeBuilding(building);
-    }
+GameMediator& GameField::getMediator() {
+    return mediator;
 }

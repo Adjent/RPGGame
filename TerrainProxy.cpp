@@ -1,9 +1,6 @@
 #include "TerrainProxy.h"
 
-TerrainProxy::TerrainProxy(std::unique_ptr<Terrain> terrain, bool allowed)
-    : realTerrain(std::move(terrain)),
-    movementAllowed(allowed) {
-}
+TerrainProxy::TerrainProxy(std::unique_ptr<Terrain> terrain, bool allowed) : realTerrain(std::move(terrain)), movementAllowed(allowed) {}
 
 std::unique_ptr<Terrain> TerrainProxy::clone() const {
     return std::make_unique<TerrainProxy>(
@@ -27,3 +24,13 @@ bool TerrainProxy::canEnter() const {
 void TerrainProxy::setMovementAllowed(bool allowed) {
     movementAllowed = allowed;
 }
+
+TerrainType TerrainProxy::getType() const {
+    return realTerrain->getType();
+}
+
+ResourceType TerrainProxy::getResourceType() const {
+    return realTerrain->getResourceType();
+}
+
+

@@ -9,13 +9,11 @@
 #include <vector>
 #include <utility>
 
-using namespace std;
-
 ActionResult moveRandomly(Unit* unit, GameField* field) {
     int dx[] = { 0, 0, -1, 1 };
     int dy[] = { -1, 1, 0, 0 };
 
-    string dirNames[] = {
+    std::string dirNames[] = {
         "up", "down", "left", "right"
     };
 
@@ -24,12 +22,13 @@ ActionResult moveRandomly(Unit* unit, GameField* field) {
     int dir = rand() % 4;
     int nx = x + dx[dir];
     int ny = y + dy[dir];
-    bool success = unit->move(field, nx, ny);
+    MoveResult moved = unit->move(field, nx, ny);
 
     return {
         ActionType::Move,
         dirNames[dir],
-        success
+        moved.success,
+        moved.message
     };
 }
 
@@ -47,9 +46,9 @@ ActionResult moveTowards(
     const int dx[] = { 0, 0, -1, 1 };
     const int dy[] = { -1, 1, 0, 0 };
 
-    vector<vector<bool>> visited(height, vector<bool>(width, false));
-    vector<vector<pair<int, int>>> firstStep(height, vector<pair<int, int>>(width, { -1, -1 }));
-    queue<pair<int, int>> q;
+    std::vector<std::vector<bool>> visited(height, std::vector<bool>(width, false));
+    std::vector<std::vector<std::pair<int, int>>> firstStep(height, std::vector<std::pair<int, int>>(width, { -1, -1 }));
+    std::queue<std::pair<int, int>> q;
 
     q.push({ startX, startY });
     visited[startY][startX] = true;
@@ -105,16 +104,14 @@ ActionResult moveTowards(
         return { ActionType::Wait, "", false };
     }
 
-    string direction;
+    std::string direction;
 
     if (nextY < startY) direction = "up";
     else if (nextY > startY) direction = "down";
     else if (nextX < startX) direction = "left";
     else if (nextX > startX) direction = "right";
 
-    bool success = unit->move(field, nextX, nextY);
+    MoveResult moved = unit->move(field, nextX, nextY);
 
-    return {
-        success ? ActionType::Move : ActionType::Wait, success ? direction : "", success
-    };
+    return { moved.success ? ActionType::Move : ActionType::Wait, moved.success ? direction : "", moved.success, moved.message };
 }

@@ -12,7 +12,7 @@ enum class BuildingType {
 class Base;
 class Unit;
 
-class Building : public IUnitObserver {
+class Building : public IObserver {
 private:
     BuildingType type;
     Base* ownerBase;
@@ -35,7 +35,7 @@ public:
     Building(const Building&) = delete;
     Building& operator=(const Building&) = delete;
 
-    void onUnitEvent(Unit* unit, UnitEvent event, int value) override;
+    void onEvent(Unit* unit, Event, int value) override;
     void takeDamage(int damage);
     void destroy();
 

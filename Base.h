@@ -6,8 +6,6 @@
 #include <memory>
 
 class Unit;
-class GameField;
-class UnitFactory;
 
 enum class BaseColor {
     Red,
@@ -17,7 +15,7 @@ enum class BaseColor {
     Gray
 };
 
-class Base : public IUnitObserver, public IObservable {
+class Base : public IObserver, public IObservable {
 private:
     std::string name;
     BaseColor color;
@@ -25,36 +23,48 @@ private:
     bool destroyed;
     int maxUnits = 1;
     int currentUnitsCount = 0;
-    std::vector<IUnitObserver*> observers;
+    std::vector<IObserver*> observers;
+    void loseUnit(Unit* source);
+    int healsUsed = 0;
+    bool healedThisVisit = false;
+    int powerSurgeTurns = 0;
 
 public:
+    
+    static const int MAX_HEALS = 3;
+    static const int POWER_SURGE_TURNS = 3;
+    static const int POWER_SURGE_ACTIONS = 2;
     Base(const std::string& name, BaseColor color);
     ~Base() override;
 
     Base(const Base& other);
     virtual std::unique_ptr<Base> clone() const;
 
-    void addObserver(IUnitObserver* observer) override;
-    void removeObserver(IUnitObserver* observer) override;
-    void notifyObservers(UnitEvent event, int value = 0) override;
+    void addObserver(IObserver* observer) override;
+    void removeObserver(IObserver* observer) override;
+    void notifyObservers(Event, int value = 0) override;
     Base& operator=(const Base& other) = delete;
 
     void setUnit(Unit* newUnit, bool announceCreation = true);
 
-    void onUnitEvent(Unit* unit, UnitEvent event, int value) override;
+    void onEvent(Unit* unit, Event event, int value) override;
 
     const std::string& getName() const;
     BaseColor getColor() const;
-    std::string getColorName() const;
     Unit* getUnit() const;
     bool isDestroyed() const;
     virtual bool isPlayerControlled() const;
     int getCurrentUnitsCount() const;
     int getMaxUnits() const;
-    bool createUnit(
-        UnitFactory* factory,
-        GameField& field,
-        int x,
-        int y
-    );
+
+    bool hasHealsLeft() const;
+    bool canHeal() const;
+    void registerHeal();
+    void resetHealVisit();
+
+    void startPowerSurge();
+    void tickPowerSurge();
+    bool isPowerSurgeActive() const;
+    int getPowerSurgeTurns() const;
+    int getActionsPerTurn() const;
 };

@@ -8,6 +8,14 @@ char Plains::getSymbol() const {
     return '.';
 }
 
+TerrainType Plains::getType() const{
+    return TerrainType::Plains;
+}
+
 bool Plains::ignoresArmor() const {
     return false;
+}
+
+ResourceType Plains::getResourceType() const {
+    return ResourceType::Plains;
 }

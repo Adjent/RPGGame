@@ -1,9 +1,9 @@
 #pragma once
 class Unit;
-enum class UnitEvent { Created, Damaged, Destroyed };
+enum class Event { Created, Damaged, Destroyed, Removed};
 
-class IUnitObserver {
+class IObserver {
 public:
-    virtual ~IUnitObserver() = default;
-    virtual void onUnitEvent(Unit* unit, UnitEvent event, int value) = 0;
+    virtual ~IObserver() = default;
+    virtual void onEvent(Unit* unit, Event event, int value) = 0;
 };

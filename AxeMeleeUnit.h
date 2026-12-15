@@ -5,7 +5,7 @@ class Axe : public Melee {
 public:
     Axe(int id);
     Axe(const Axe& other) = default;
-    bool attackTarget(Unit* target, GameField* field) override;
+    void onHit(Unit* target, bool ignoredArmor) override;
     std::string getType() const override;
     char getSymbol() const override;
     std::unique_ptr<Unit> clone() const override;

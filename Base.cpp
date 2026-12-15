@@ -1,7 +1,5 @@
 #include "Base.h"
 #include "Unit.h"
-#include "UnitFactory.h"
-#include "GameField.h"
 #include <iostream>
 #include <algorithm>
 
@@ -9,23 +7,23 @@ Base::Base(const std::string& name, BaseColor color) : name(name), color(color),
 
 Base::~Base() {
     if (!destroyed && !observers.empty()) {
-        notifyObservers(UnitEvent::Destroyed);
+        notifyObservers(Event::Destroyed);
     }
     if (unit != nullptr) unit->removeObserver(this);
 }
 
 std::unique_ptr<Base> Base::clone() const { return std::make_unique<Base>(*this); }
 
-void Base::addObserver(IUnitObserver* observer) {
+void Base::addObserver(IObserver* observer) {
     if (observer && std::find(observers.begin(), observers.end(), observer) == observers.end()) observers.push_back(observer);
 }
-void Base::removeObserver(IUnitObserver* observer) {
+void Base::removeObserver(IObserver* observer) {
     observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
 }
-void Base::notifyObservers(UnitEvent event, int value) {
+void Base::notifyObservers(Event event, int value) {
     auto copy = observers;
     for (auto* observer : copy) {
-        if (observer && std::find(observers.begin(), observers.end(), observer) != observers.end()) observer->onUnitEvent(unit, event, value);
+        if (observer && std::find(observers.begin(), observers.end(), observer) != observers.end()) observer->onEvent(unit, event, value);
     }
 }
 
@@ -48,33 +46,41 @@ void Base::setUnit(Unit* newUnit, bool announceCreation) {
 
     if (announceCreation) {
         std::cout << "Base " << name << " received its unit: " << unit->getType() << " #" << unit->getId() << "\n";
-        unit->notifyObservers(UnitEvent::Created);
+        unit->notifyObservers(Event::Created);
     }
 }
 
-void Base::onUnitEvent(Unit* source, UnitEvent event, int value) {
+void Base::onEvent(Unit* source, Event event, int value) {
     if (source != unit)
         return;
 
     switch (event) {
-    case UnitEvent::Created:
+    case Event::Created:
         std::cout << "Base " << name << ": unit created.\n";
         break;
 
-    case UnitEvent::Damaged:
+    case Event::Damaged:
         std::cout << "Base " << name << ": its unit received " << value << " damage. HP: " << source->getHealthValue() << "\n";
         break;
 
-    case UnitEvent::Destroyed:
+    case Event::Destroyed:
         std::cout << "Base " << name << " has been destroyed!\n";
-        color = BaseColor::Gray;
-        destroyed = true;
-        currentUnitsCount = 0;
-        notifyObservers(UnitEvent::Destroyed);
-        source->removeObserver(this);
-        unit = nullptr;
+        loseUnit(source);
+        break;
+
+    case Event::Removed:
+        loseUnit(source);
         break;
     }
+}
+
+void Base::loseUnit(Unit* source) {
+    color = BaseColor::Gray;
+    destroyed = true;
+    currentUnitsCount = 0;
+    notifyObservers(Event::Destroyed);
+    source->removeObserver(this);
+    unit = nullptr;
 }
 
 const std::string& Base::getName() const {
@@ -95,17 +101,6 @@ bool Base::isDestroyed() const {
 
 bool Base::isPlayerControlled() const { return false; }
 
-std::string Base::getColorName() const {
-    switch (color) {
-    case BaseColor::Red:    return "Red";
-    case BaseColor::Blue:   return "Blue";
-    case BaseColor::Green:  return "Green";
-    case BaseColor::Yellow: return "Yellow";
-    case BaseColor::Gray:   return "Gray";
-    }
-    return "Unknown";
-}
-
 int Base::getCurrentUnitsCount() const {
     return currentUnitsCount;
 }
@@ -114,17 +109,39 @@ int Base::getMaxUnits() const {
     return maxUnits;
 }
 
-bool Base::createUnit(
-    UnitFactory* factory,
-    GameField& field,
-    int x,
-    int y
-) {
-    if (destroyed || factory == nullptr || currentUnitsCount >= maxUnits) return false;
-    auto newUnit = factory->create();
-    if (newUnit == nullptr)return false;
-    Unit* newUnitPtr = newUnit.get();
-    if (!field.addUnit(std::move(newUnit), x, y))return false;
-    setUnit(newUnitPtr);
-    return unit == newUnitPtr;
+bool Base::hasHealsLeft() const {
+    return healsUsed < MAX_HEALS;
+}
+
+bool Base::canHeal() const {
+    return hasHealsLeft() && !healedThisVisit;
+}
+
+void Base::registerHeal() {
+    healsUsed++;
+    healedThisVisit = true;
+}
+
+void Base::resetHealVisit() {
+    healedThisVisit = false;
+}
+
+void Base::startPowerSurge() {
+    powerSurgeTurns = POWER_SURGE_TURNS;
+}
+
+void Base::tickPowerSurge() {
+    if (powerSurgeTurns > 0) --powerSurgeTurns;
+}
+
+bool Base::isPowerSurgeActive() const {
+    return powerSurgeTurns > 0;
+}
+
+int Base::getPowerSurgeTurns() const {
+    return powerSurgeTurns;
+}
+
+int Base::getActionsPerTurn() const {
+    return isPowerSurgeActive() ? POWER_SURGE_ACTIONS : 1;
 }

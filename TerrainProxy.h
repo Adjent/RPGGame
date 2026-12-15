@@ -15,6 +15,7 @@ public:
     char getSymbol() const override;
     bool ignoresArmor() const override;
     bool canEnter() const override;
-
+    TerrainType getType() const override;
+    ResourceType getResourceType() const override;
     void setMovementAllowed(bool allowed);
 };

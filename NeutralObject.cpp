@@ -1,6 +1,6 @@
+#include <iostream>
 #include "NeutralObject.h"
 #include "Unit.h"
-#include <iostream>
 
 std::string HealingObject::apply(Unit* unit) {
     if (unit == nullptr)
@@ -45,7 +45,6 @@ std::unique_ptr<NeutralObject> TrapObject::clone() const {
 std::string TrapObject::getSymbol() const {
     return "X";
 }
-
 
 std::string ArmorUpgradeObject::apply(Unit* unit) {
     if (unit == nullptr)

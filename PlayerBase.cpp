@@ -44,23 +44,9 @@ bool PlayerBase::spendResources(int swamp, int plains) {
 bool PlayerBase::researchBuilding(BuildingType type) {
     if (isBuildingResearched(type)) return false;
 
-    int swampCost = 0;
-    int plainsCost = 0;
+    BuildingCost cost = getResearchCost(type);
 
-    switch (type) {
-    case BuildingType::Armorsmith:
-        swampCost = 2;
-        break;
-    case BuildingType::Weaponsmith:
-        plainsCost = 2;
-        break;
-    case BuildingType::Hospital:
-        swampCost = 1;
-        plainsCost = 1;
-        break;
-    }
-
-    if (!spendResources(swampCost, plainsCost)) return false;
+    if (!spendResources(cost.swamp, cost.plains)) return false;
 
     switch (type) {
     case BuildingType::Hospital: hospitalResearched = true; break;
@@ -68,6 +54,42 @@ bool PlayerBase::researchBuilding(BuildingType type) {
     case BuildingType::Armorsmith: armorsmithResearched = true; break;
     }
     return true;
+}
+
+BuildingCost PlayerBase::getResearchCost(BuildingType type) {
+    BuildingCost cost;
+
+    switch (type) {
+    case BuildingType::Armorsmith:
+        cost.swamp = 2;
+        break;
+    case BuildingType::Weaponsmith:
+        cost.plains = 2;
+        break;
+    case BuildingType::Hospital:
+        cost.swamp = 1;
+        cost.plains = 1;
+        break;
+    }
+    return cost;
+}
+
+BuildingCost PlayerBase::getBuildCost(BuildingType type) {
+    BuildingCost cost;
+
+    switch (type) {
+    case BuildingType::Armorsmith:
+        cost.swamp = 5;
+        break;
+    case BuildingType::Weaponsmith:
+        cost.plains = 5;
+        break;
+    case BuildingType::Hospital:
+        cost.swamp = 2;
+        cost.plains = 2;
+        break;
+    }
+    return cost;
 }
 
 bool PlayerBase::isBuildingResearched(BuildingType type) const {

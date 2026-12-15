@@ -4,17 +4,11 @@
 Mage::Mage(int id) : Ranged(id, 3) {}
 
 
-bool Mage::attackTarget(Unit* target, GameField* field) {
-    if (Ranged::attackTarget(target, field)) {
-        if (target && !target->isDead()) {
-            std::cout << this->getType() << " #" << this->getId()
-                << " cursed " << target->getType()
-                << " #" << target->getId() << "!\n";
-            target->applyCurse();
-        }
-        return true; 
+void Mage::onHit(Unit* target, bool ignoredArmor) {
+    if (target && !target->isDead()) {
+        std::cout << this->getType() << " #" << this->getId() << " cursed " << target->getType() << " #" << target->getId() << "!\n";
+        target->applyCurse();
     }
-    return false; 
 }
 
 std::string Mage::getType() const {
