@@ -47,6 +47,9 @@ public:
     Unit* getOwnerUnit() const;
 
     virtual std::unique_ptr<Building> clone(Base* base, Unit* unit) const = 0;
+
+    virtual void print(std::ostream& os) const;
 };
 
 const char* buildingTypeToString(BuildingType type);
+std::ostream& operator<<(std::ostream& os, const Building& building);

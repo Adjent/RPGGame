@@ -107,3 +107,12 @@ const char* buildingTypeToString(BuildingType type) {
 
     return "Unknown";
 }
+
+void Building::print(std::ostream& os) const {
+    os << buildingTypeToString(type) << " building (HP " << health << ")";
+}
+
+std::ostream& operator<<(std::ostream& os, const Building& building) {
+    building.print(os);
+    return os;
+}

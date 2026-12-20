@@ -16,6 +16,8 @@ public:
     virtual bool disappearsAfterUse() const {
         return true;
     }
+
+    virtual void print(std::ostream& os) const;
 };
 
 class HealingObject : public NeutralObject {

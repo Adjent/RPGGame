@@ -105,6 +105,12 @@ std::string WeaponUpgradeObject::getName() const {
     return "Weapon upgrade";
 }
 
-std::ostream& operator<<(std::ostream& os, const NeutralObject& object) {
-    return os << object.getName();
+void NeutralObject::print(std::ostream& os) const {
+    os << getName();
 }
+
+std::ostream& operator<<(std::ostream& os, const NeutralObject& object) {
+    object.print(os);
+    return os;
+}
+

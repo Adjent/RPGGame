@@ -43,6 +43,8 @@ public:
     bool getCursedStatus() const { return isCursed; }
     int getMaxHealthValue() const { return health.getMaxValue(); }
 
+    virtual void print(std::ostream& os) const;
+
     void setInSwamp(bool value) { isInSwamp = value; }
     void setId(int newId) { id = newId; }
 

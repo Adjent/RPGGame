@@ -61,9 +61,10 @@ bool GameMediator::placeBuilding(
 ) {
     std::unique_ptr<Building> newBuilding = BuildingFactory::create(type, base, unit);
     if (!newBuilding) return false;
+    Building* placed = newBuilding.get();
     if (!field.addBuilding(std::move(newBuilding), x, y)) return false;
     if (base != nullptr) {
-        logger->record(LogLevel::Info, "BASE", toText(*base) + " built " + buildingTypeToString(type) + " building at (" + std::to_string(x) + "," + std::to_string(y) + ")");
+        logger->record(LogLevel::Info, "BASE", toText(*base) + " built " + toText(*placed) + " building at (" + std::to_string(x) + "," + std::to_string(y) + ")");
     }
     return true;
 }
@@ -300,15 +301,17 @@ bool GameMediator::attackBuilding(GameField& field, Unit* attacker, Building* bu
     int distance = field.getDistance(attacker, building);
     if (distance > attacker->getRange()) {
         std::cout << attacker->getType() << " #" << attacker->getId() << " can't hit " << buildingTypeToString(building->getType()) << " building (Current distance: " << distance << ", Max range: " << attacker->getRange() << ")\n";
-        logger->record(LogLevel::Warning, "COMBAT", toText(*attacker) + " cannot hit the " + buildingTypeToString(building->getType()) + " building: too far (distance " + std::to_string(distance) + ", range " + std::to_string(attacker->getRange()) + ")");
+        logger->record(LogLevel::Warning, "COMBAT", toText(*attacker) + " cannot hit " + toText(*building) + ": too far (distance " + std::to_string(distance) + ", range " + std::to_string(attacker->getRange()) + ")");
         return false;
     }
-    logger->record(LogLevel::Info, "UNIT", toText(*attacker) + " attacks the " + buildingTypeToString(building->getType()) + " building");
+
+    logger->record(LogLevel::Info, "UNIT", toText(*attacker) + " attacks " + toText(*building));
+
     int healthBefore = building->getHealth();
     building->takeDamage(attacker->getAttackValue());
-    logger->record(LogLevel::Info, "COMBAT", toText(*attacker) + " deals " + std::to_string(healthBefore - building->getHealth()) + " damage to the " + buildingTypeToString(building->getType()) + " building, HP " + std::to_string(building->getHealth()));
+    logger->record(LogLevel::Info, "COMBAT", toText(*attacker) + " deals " + std::to_string(healthBefore - building->getHealth()) + " damage to " + toText(*building));
     if (building->isDestroyed()) {
-        logger->record(LogLevel::Alert, "COMBAT", std::string(buildingTypeToString(building->getType())) + " building destroyed!");
+        logger->record(LogLevel::Alert, "COMBAT", toText(*building) + " destroyed!");
     }
     std::cout << attacker->getType() << " #" << attacker->getId() << " attacks " << buildingTypeToString(building->getType()) << " building!\n" << buildingTypeToString(building->getType()) << " building remaining HP: " << building->getHealth() << '\n';
     return true;
