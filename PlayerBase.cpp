@@ -1,3 +1,5 @@
+#include <ostream>
+
 #include "PlayerBase.h"
 
 PlayerBase::PlayerBase(const std::string& name, BaseColor color)
@@ -104,3 +106,8 @@ bool PlayerBase::isBuildingResearched(BuildingType type) const {
 int PlayerBase::getSwampResources() const { return swampResources; }
 int PlayerBase::getPlainsResources() const { return plainsResources; }
 bool PlayerBase::isPlayerControlled() const { return true; }
+
+void PlayerBase::print(std::ostream& os) const {
+    Base::print(os);
+    os << " swamp=" << swampResources << " plains=" << plainsResources;
+}

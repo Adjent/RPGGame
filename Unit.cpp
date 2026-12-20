@@ -103,3 +103,7 @@ void Unit::increaseMaxHealth(int amount) {
 void Unit::decreaseMaxHealth(int amount) { 
     health.decreaseMaxAndCurrent(amount); 
 }
+
+std::ostream& operator<<(std::ostream& os, const Unit& unit) {
+    return os << unit.getType() << " (ID=" << unit.getId() << ", HP " << unit.getHealthValue() << "/" << unit.getMaxHealthValue() << ")";
+}

@@ -34,10 +34,14 @@
     <ClCompile Include="BuildingFactory.cpp" />
     <ClCompile Include="CollectResourcesCommand.cpp" />
     <ClCompile Include="CombatHandler.cpp" />
+    <ClCompile Include="ConsoleLogger.cpp" />
     <ClCompile Include="CreateUnitCommand.cpp" />
+    <ClCompile Include="CsvFormatter.cpp" />
     <ClCompile Include="DefensiveStrategy.cpp" />
     <ClCompile Include="DistributeResourcesCommand.cpp" />
     <ClCompile Include="EconomyHandler.cpp" />
+    <ClCompile Include="FileLogger.cpp" />
+    <ClCompile Include="FormattedLogger.cpp" />
     <ClCompile Include="GameFacade.cpp" />
     <ClCompile Include="GameField.cpp" />
     <ClCompile Include="GameMediator.cpp" />
@@ -49,6 +53,12 @@
     <ClCompile Include="HelpHandler.cpp" />
     <ClCompile Include="Hospital.cpp" />
     <ClCompile Include="InfoHandler.cpp" />
+    <ClCompile Include="JsonFormatter.cpp" />
+    <ClCompile Include="LogEvent.cpp" />
+    <ClCompile Include="LogFormatterFactory.cpp" />
+    <ClCompile Include="LoggerFactory.cpp" />
+    <ClCompile Include="LoggingProxy.cpp" />
+    <ClCompile Include="LogHandler.cpp" />
     <ClCompile Include="MaceFactory.cpp" />
     <ClCompile Include="MaceTankUnit.cpp" />
     <ClCompile Include="MageFactory.cpp" />
@@ -59,6 +69,7 @@
     <ClCompile Include="MoveCommand.cpp" />
     <ClCompile Include="MovementHandler.cpp" />
     <ClCompile Include="NeutralObject.cpp" />
+    <ClCompile Include="NullLogger.cpp" />
     <ClCompile Include="Plains.cpp" />
     <ClCompile Include="PlayerBase.cpp" />
     <ClCompile Include="PowerSurgeStrategy.cpp" />
@@ -77,6 +88,7 @@
     <ClCompile Include="TerrainMap.cpp" />
     <ClCompile Include="TerrainProxy.cpp" />
     <ClCompile Include="Tests.cpp" />
+    <ClCompile Include="TextFormatter.cpp" />
     <ClCompile Include="Unit.cpp" />
     <ClCompile Include="Weaponsmith.cpp" />
   </ItemGroup>
@@ -99,10 +111,14 @@
     <ClInclude Include="Colors.h" />
     <ClInclude Include="CombatHandler.h" />
     <ClInclude Include="Command.h" />
+    <ClInclude Include="ConsoleLogger.h" />
     <ClInclude Include="CreateUnitCommand.h" />
+    <ClInclude Include="CsvFormatter.h" />
     <ClInclude Include="DefensiveStrategy.h" />
     <ClInclude Include="DistributeResourcesCommand.h" />
     <ClInclude Include="EconomyHandler.h" />
+    <ClInclude Include="FileLogger.h" />
+    <ClInclude Include="FormattedLogger.h" />
     <ClInclude Include="GameFacade.h" />
     <ClInclude Include="GameField.h" />
     <ClInclude Include="GameMediator.h" />
@@ -113,10 +129,20 @@
     <ClInclude Include="Health.h" />
     <ClInclude Include="HelpHandler.h" />
     <ClInclude Include="Hospital.h" />
+    <ClInclude Include="ILogFormatter.h" />
+    <ClInclude Include="ILogger.h" />
     <ClInclude Include="InfoHandler.h" />
+    <ClInclude Include="JsonFormatter.h" />
+    <ClInclude Include="LogEvent.h" />
+    <ClInclude Include="LogFormatterFactory.h" />
+    <ClInclude Include="LoggerFactory.h" />
+    <ClInclude Include="LoggingProxy.h" />
+    <ClInclude Include="LogHandler.h" />
+    <ClInclude Include="LogUtils.h" />
     <ClInclude Include="MoveCommand.h" />
     <ClInclude Include="MovementHandler.h" />
     <ClInclude Include="MoveResult.h" />
+    <ClInclude Include="NullLogger.h" />
     <ClInclude Include="Observable.h" />
     <ClInclude Include="MaceFactory.h" />
     <ClInclude Include="MaceTankUnit.h" />
@@ -149,6 +175,7 @@
     <ClInclude Include="TerrainMap.h" />
     <ClInclude Include="TerrainProxy.h" />
     <ClInclude Include="Tests.h" />
+    <ClInclude Include="TextFormatter.h" />
     <ClInclude Include="Unit.h" />
     <ClInclude Include="UnitFactory.h" />
     <ClInclude Include="Weaponsmith.h" />

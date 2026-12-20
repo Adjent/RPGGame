@@ -1,9 +1,12 @@
 #pragma once
+
 #include <string>
-#include "Observer.h"
-#include "Observable.h"
 #include <vector>
 #include <memory>
+#include <iosfwd>
+
+#include "Observer.h"
+#include "Observable.h"
 
 class Unit;
 
@@ -67,4 +70,8 @@ public:
     bool isPowerSurgeActive() const;
     int getPowerSurgeTurns() const;
     int getActionsPerTurn() const;
+
+    virtual void print(std::ostream& os) const;
 };
+
+std::ostream& operator<<(std::ostream& os, const Base& base);

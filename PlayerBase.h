@@ -31,4 +31,5 @@ public:
     int getSwampResources() const;
     int getPlainsResources() const;
     bool isPlayerControlled() const override;
+    void print(std::ostream& os) const override;
 };

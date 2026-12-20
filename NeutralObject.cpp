@@ -88,3 +88,23 @@ std::unique_ptr<NeutralObject> WeaponUpgradeObject::clone() const {
 std::string WeaponUpgradeObject::getSymbol() const {
     return "/";
 }
+
+std::string HealingObject::getName() const {
+    return "Healing potion";
+}
+
+std::string TrapObject::getName() const {
+    return "Trap";
+}
+
+std::string ArmorUpgradeObject::getName() const {
+    return "Armor upgrade";
+}
+
+std::string WeaponUpgradeObject::getName() const {
+    return "Weapon upgrade";
+}
+
+std::ostream& operator<<(std::ostream& os, const NeutralObject& object) {
+    return os << object.getName();
+}

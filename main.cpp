@@ -31,6 +31,7 @@
 #include "EconomyHandler.h"
 #include "InfoHandler.h"
 #include "ServiceHandler.h"
+#include "LogHandler.h"
 
 using namespace std;
 
@@ -138,7 +139,17 @@ void startGame(
     }
 
     GameField field(fieldW, fieldH, unitCnt);
-    GameFacade facade(field);
+    const string defaultLogFile = "game_log";
+    auto logger = make_shared<LoggingProxy>();
+    string logMessage;
+
+    if (!logger->setLoggerFromString("file", defaultLogFile, logMessage)) {
+        cout << "Warning: logging is off. " << logMessage << "\n";
+    }
+    else {
+        logger->record(LogLevel::Info, "GAME", "New game started");
+    }
+    GameFacade facade(field, logger);
 
     const int baseX[] = {
         0, fieldW - 1, fieldW - 1, 0
@@ -276,12 +287,13 @@ void startGame(
     EconomyHandler economyHandler(facade);
     InfoHandler infoHandler(facade);
     ServiceHandler serviceHandler(facade, factories);
+    LogHandler logHandler(facade);
 
-    helpHandler.setNext(&movementHandler)->setNext(&combatHandler)->setNext(&economyHandler)->setNext(&infoHandler);
+    helpHandler.setNext(&movementHandler)->setNext(&combatHandler)->setNext(&economyHandler)->setNext(&infoHandler)->setNext(&logHandler);
     facade.setInputChain(&helpHandler);
     const bool serviceCommands = false;
 
-    if (serviceCommands)infoHandler.setNext(&serviceHandler);
+    if (serviceCommands)logHandler.setNext(&serviceHandler);
 
     cout << "\nAll bases and units have been created!\n";
     cout << "Press Enter to start...";
@@ -303,10 +315,8 @@ void startGame(
 
         if (state == GameState::Victory) {
             clearScreen();
-
             cout << "<<< VICTORY >>>\n"
                 << "All enemy bases have been destroyed!\n";
-
             break;
         }
 
@@ -377,6 +387,10 @@ void startGame(
 
             if (!result.message.empty() || !result.actionTaken) {
                 cout << "\n" << result.message << "\nPress Enter...";
+                cin.get();
+            }
+            else if (facade.isLoggingToConsole()) {
+                cout << "\nPress Enter...";
                 cin.get();
             }
 
@@ -519,6 +533,11 @@ void startGame(
             if (player->isDead()) break;
         }
         facade.resolveDeaths();
+
+        if (facade.isLoggingToConsole()) {
+            cout << "\nEnemy turn finished. Press Enter to see the result...";
+            cin.get();
+        }
 
         // Enemy turn log.
         clearScreen();

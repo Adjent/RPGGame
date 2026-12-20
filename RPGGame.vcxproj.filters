@@ -22,9 +22,6 @@
     <Filter Include="Исходные файлы\Units\subUnits">
       <UniqueIdentifier>{385f1952-143e-40da-8dea-8f1243e665f4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Исходные файлы\stats">
-      <UniqueIdentifier>{6bfe2287-9114-4a02-9673-90678148346a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Файлы заголовков\Factory">
       <UniqueIdentifier>{d7ce4f30-a544-4c7e-bbf4-346be8f5b915}</UniqueIdentifier>
     </Filter>
@@ -36,9 +33,6 @@
     </Filter>
     <Filter Include="Файлы заголовков\Units\subUnits">
       <UniqueIdentifier>{1dbb6812-6f4f-4eae-b412-a3c6b10c625c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Файлы заголовков\stats">
-      <UniqueIdentifier>{da11f25b-1ac0-411a-97a1-85dc6da74c9e}</UniqueIdentifier>
     </Filter>
     <Filter Include="Файлы заголовков\Strategy">
       <UniqueIdentifier>{029ced72-3262-47bf-9b73-e2637f0d11d5}</UniqueIdentifier>
@@ -70,14 +64,32 @@
     <Filter Include="Исходные файлы\Command">
       <UniqueIdentifier>{a0e97b28-0977-4d6d-8e5d-57767eebc1e6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Исходные файлы\Handler">
-      <UniqueIdentifier>{565e8d7d-bef1-4692-a10c-05ed44aacf90}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Файлы заголовков\Handler">
-      <UniqueIdentifier>{50e0c097-4287-48c1-9029-a0f9a546e463}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Файлы заголовков\Observer">
       <UniqueIdentifier>{b332bc08-8973-44be-941d-7c3999b35caf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Logger">
+      <UniqueIdentifier>{813b3c95-33ae-422f-9ebb-5a77346adc3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Units\stats">
+      <UniqueIdentifier>{6bfe2287-9114-4a02-9673-90678148346a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Units\stats">
+      <UniqueIdentifier>{da11f25b-1ac0-411a-97a1-85dc6da74c9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Command\Handler">
+      <UniqueIdentifier>{50e0c097-4287-48c1-9029-a0f9a546e463}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Command\Handler">
+      <UniqueIdentifier>{565e8d7d-bef1-4692-a10c-05ed44aacf90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Logger">
+      <UniqueIdentifier>{1c4fbac3-c519-466d-9a81-991800e9e461}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Logger\Formatter">
+      <UniqueIdentifier>{d04afcdb-9b1c-4ac5-a55d-e5486ed88693}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Logger\Formatter">
+      <UniqueIdentifier>{b97cdef0-6bbb-4641-992e-f67fb0eeee9f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -136,13 +148,13 @@
       <Filter>Исходные файлы\Units\subUnits</Filter>
     </ClCompile>
     <ClCompile Include="Armor.cpp">
-      <Filter>Исходные файлы\stats</Filter>
+      <Filter>Исходные файлы\Units\stats</Filter>
     </ClCompile>
     <ClCompile Include="Attack.cpp">
-      <Filter>Исходные файлы\stats</Filter>
+      <Filter>Исходные файлы\Units\stats</Filter>
     </ClCompile>
     <ClCompile Include="Health.cpp">
-      <Filter>Исходные файлы\stats</Filter>
+      <Filter>Исходные файлы\Units\stats</Filter>
     </ClCompile>
     <ClCompile Include="AggressiveStrategy.cpp">
       <Filter>Исходные файлы\Strategy</Filter>
@@ -241,25 +253,61 @@
       <Filter>Исходные файлы\Command</Filter>
     </ClCompile>
     <ClCompile Include="Handler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="CombatHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="EconomyHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="HelpHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="InfoHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="MovementHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
     </ClCompile>
     <ClCompile Include="ServiceHandler.cpp">
-      <Filter>Исходные файлы\Handler</Filter>
+      <Filter>Исходные файлы\Command\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="LogEvent.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="JsonFormatter.cpp">
+      <Filter>Исходные файлы\Logger\Formatter</Filter>
+    </ClCompile>
+    <ClCompile Include="CsvFormatter.cpp">
+      <Filter>Исходные файлы\Logger\Formatter</Filter>
+    </ClCompile>
+    <ClCompile Include="TextFormatter.cpp">
+      <Filter>Исходные файлы\Logger\Formatter</Filter>
+    </ClCompile>
+    <ClCompile Include="LogFormatterFactory.cpp">
+      <Filter>Исходные файлы\Logger\Formatter</Filter>
+    </ClCompile>
+    <ClCompile Include="LogHandler.cpp">
+      <Filter>Исходные файлы\Command\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="NullLogger.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="FormattedLogger.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="ConsoleLogger.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="FileLogger.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="LoggerFactory.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="LoggingProxy.cpp">
+      <Filter>Исходные файлы\Logger</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -324,13 +372,13 @@
       <Filter>Файлы заголовков\Units</Filter>
     </ClInclude>
     <ClInclude Include="Health.h">
-      <Filter>Файлы заголовков\stats</Filter>
+      <Filter>Файлы заголовков\Units\stats</Filter>
     </ClInclude>
     <ClInclude Include="Armor.h">
-      <Filter>Файлы заголовков\stats</Filter>
+      <Filter>Файлы заголовков\Units\stats</Filter>
     </ClInclude>
     <ClInclude Include="Attack.h">
-      <Filter>Файлы заголовков\stats</Filter>
+      <Filter>Файлы заголовков\Units\stats</Filter>
     </ClInclude>
     <ClInclude Include="MovementStrategy.h">
       <Filter>Файлы заголовков\Strategy</Filter>
@@ -450,7 +498,7 @@
       <Filter>Файлы заголовков\Command</Filter>
     </ClInclude>
     <ClInclude Include="Handler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="Observable.h">
       <Filter>Файлы заголовков\Observer</Filter>
@@ -459,22 +507,67 @@
       <Filter>Файлы заголовков\Observer</Filter>
     </ClInclude>
     <ClInclude Include="CombatHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="EconomyHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="HelpHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="InfoHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="MovementHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
     </ClInclude>
     <ClInclude Include="ServiceHandler.h">
-      <Filter>Файлы заголовков\Handler</Filter>
+      <Filter>Файлы заголовков\Command\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="LogEvent.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="ILogFormatter.h">
+      <Filter>Файлы заголовков\Logger\Formatter</Filter>
+    </ClInclude>
+    <ClInclude Include="CsvFormatter.h">
+      <Filter>Файлы заголовков\Logger\Formatter</Filter>
+    </ClInclude>
+    <ClInclude Include="JsonFormatter.h">
+      <Filter>Файлы заголовков\Logger\Formatter</Filter>
+    </ClInclude>
+    <ClInclude Include="TextFormatter.h">
+      <Filter>Файлы заголовков\Logger\Formatter</Filter>
+    </ClInclude>
+    <ClInclude Include="LogFormatterFactory.h">
+      <Filter>Файлы заголовков\Logger\Formatter</Filter>
+    </ClInclude>
+    <ClInclude Include="LogHandler.h">
+      <Filter>Файлы заголовков\Command\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="LogUtils.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="ILogger.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="NullLogger.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="FormattedLogger.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="ConsoleLogger.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="FileLogger.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="LoggerFactory.h">
+      <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="LoggingProxy.h">
+      <Filter>Файлы заголовков\Logger</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

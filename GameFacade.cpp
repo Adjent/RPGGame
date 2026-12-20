@@ -5,21 +5,29 @@
 #include "GameField.h"
 #include "PlayerBase.h"
 #include "Unit.h"
+#include "LogUtils.h"
 
-GameFacade::GameFacade(GameField& field) : field(field), inputChain(nullptr) {}
-
+GameFacade::GameFacade(GameField& field, std::shared_ptr<LoggingProxy> logger) : field(field), inputChain(nullptr), logger(std::move(logger)) {
+    if (this->logger == nullptr) this->logger = std::make_shared<LoggingProxy>();
+    field.getMediator().setLogger(this->logger);
+}
 void GameFacade::setInputChain(Handler* firstHandler) {
     inputChain = firstHandler;
 }
 
 HandleResult GameFacade::processInput(std::string& input) {
+    if (inputChain != nullptr && inputChain->shouldLog(input)) logger->record(LogLevel::Info, "USER", input);
+
     if (inputChain == nullptr) {
         HandleResult result;
         result.message = "The command chain is not set";
+        logger->record(LogLevel::Warning, "USER", result.message);
         return result;
     }
 
-    return inputChain->handle(input);
+    HandleResult result = inputChain->handle(input);
+    if (!result.handled) logger->record(LogLevel::Warning, "USER", result.message);
+    return result;
 }
 
 bool GameFacade::createUnit(Base* base, UnitFactory* factory, int x, int y) {
@@ -48,7 +56,9 @@ bool GameFacade::attack(Unit* attacker, Building* building) {
 }
 
 bool GameFacade::collectResources(Unit* unit, std::string& message) {
-    return field.getMediator().collectResource(field, unit, message);
+    bool collected = field.getMediator().collectResource(field, unit, message);
+    if (unit != nullptr) logger->record(collected ? LogLevel::Info : LogLevel::Warning, "UNIT", toText(*unit) + (collected ? " gathers: " : " cannot gather: ") + message);
+    return collected;
 }
 
 int GameFacade::heal(Base* base) {
@@ -56,25 +66,30 @@ int GameFacade::heal(Base* base) {
 }
 
 bool GameFacade::buildBuilding(BuildingType type, std::string& message) {
-    return field.getMediator().buildPlayerBuilding(field, type, message);
+    bool built = field.getMediator().buildPlayerBuilding(field, type, message);
+    if (!built) logger->record(LogLevel::Warning, "BASE", message);
+    return built;
 }
 
 bool GameFacade::research(BuildingType type, std::string& message) {
     PlayerBase* base = field.getPlayerBase();
-
     if (!base || base->isDestroyed()) {
         message = "Player base is unavailable.";
+        logger->record(LogLevel::Warning, "BASE", message);
         return false;
     }
     if (base->isBuildingResearched(type)) {
         message = "This building has already been researched.";
+        logger->record(LogLevel::Warning, "BASE", toText(*base) + ": " + message);
         return false;
     }
     if (!base->researchBuilding(type)) {
         message = "Not enough resources for this research.";
+        logger->record(LogLevel::Warning, "BASE", toText(*base) + ": " + message);
         return false;
     }
     message = "Research completed! You can now construct this building";
+    logger->record(LogLevel::Info, "BASE", toText(*base) + " researched " + buildingTypeToString(type));
     return true;
 }
 
@@ -83,16 +98,19 @@ bool GameFacade::distributeResources(int swamp, int plains, std::string& message
 
     if (!base || base->isDestroyed()) {
         message = "Player base is unavailable.";
+        logger->record(LogLevel::Warning, "BASE", message);
         return false;
     }
     if (swamp < 0 || plains < 0 || (swamp == 0 && plains == 0)) {
         message = "Resource amounts must not be negative and at least one must be positive";
+        logger->record(LogLevel::Warning, "BASE", message);
         return false;
     }
 
     base->addSwampResource(swamp);
     base->addPlainsResource(plains);
     message = "Distributed to the base: swamp = " + std::to_string(swamp) + ", plains = " + std::to_string(plains) + ".";
+    logger->record(LogLevel::Info, "BASE", toText(*base) + ": " + message);
     return true;
 }
 
@@ -201,4 +219,24 @@ int GameFacade::getX(Unit* unit) const {
 
 int GameFacade::getY(Unit* unit) const {
     return field.getY(unit);
+}
+
+bool GameFacade::setLogger(const std::string& type, const std::string& argument, std::string& message) {
+    return logger->setLoggerFromString(type, argument, message);
+}
+
+bool GameFacade::setLogFormat(const std::string& type, std::string& message) {
+    return logger->setFormatterFromString(type, message);
+}
+
+std::shared_ptr<ILogger> GameFacade::getLogger() const {
+    return logger;
+}
+
+bool GameFacade::clearLog(std::string& message) {
+    return logger->clearLog(message);
+}
+
+bool GameFacade::isLoggingToConsole() const {
+    return logger->writesToConsole();
 }

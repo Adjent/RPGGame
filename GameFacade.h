@@ -1,11 +1,14 @@
 #pragma once
+
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "Building.h"
 #include "GameMediator.h"
 #include "MoveResult.h"
 #include "Handler.h"
+#include "LoggingProxy.h"
 
 class GameField;
 class Unit;
@@ -17,9 +20,10 @@ class GameFacade {
 private:
     GameField& field;
     Handler* inputChain;
+    std::shared_ptr<LoggingProxy> logger;
 
 public:
-    GameFacade(GameField& field);
+    GameFacade(GameField& field, std::shared_ptr<LoggingProxy> logger = std::make_shared<LoggingProxy>());
 
     void setInputChain(Handler* firstHandler);
     HandleResult processInput(std::string& input);
@@ -48,4 +52,10 @@ public:
     PlayerBase* getPlayerBase() const;
     int getX(Unit* unit) const;
     int getY(Unit* unit) const;
+
+    bool setLogger(const std::string& type, const std::string& argument, std::string& message);
+    bool setLogFormat(const std::string& type, std::string& message);
+    std::shared_ptr<ILogger> getLogger() const;
+    bool isLoggingToConsole() const;
+    bool clearLog(std::string& message);
 };

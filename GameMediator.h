@@ -1,9 +1,12 @@
 #pragma once
+
 #include <vector>
 #include <string>
 
 #include "Building.h"
 #include "MoveResult.h"
+#include "ILogger.h"
+#include "NullLogger.h"
 
 class GameField;
 class Unit;
@@ -23,6 +26,12 @@ enum class GameState {
 
 class GameMediator {
 private:
+    std::shared_ptr<ILogger> logger = std::make_shared<NullLogger>();
+
+    Base* findBaseOfUnit(GameField& field, Unit* unit);
+    MoveResult refuseMove(Unit* unit, int x, int y, const std::string& reason);
+    void logAttackEffects(Unit* attacker, Unit* target, int healthAfterHit, bool wasBleeding, bool wasCursed);
+    void logDestruction(Unit* target, Base* targetBase);
 
     bool placeBuilding(
         GameField& field,
@@ -50,6 +59,8 @@ private:
 
     void removeDestroyedBuildings(GameField& field);
 public:
+    void setLogger(std::shared_ptr<ILogger> newLogger);
+
     bool buildPlayerBuilding(
         GameField& field,
         BuildingType type,

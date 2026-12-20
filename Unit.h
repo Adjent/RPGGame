@@ -40,6 +40,7 @@ public:
     int getArmorValue() const { return isInSwamp ? 0 : armor.getValue(); }
     int getAttackValue() const { return attack.getValue(); }
     bool getBleedingStatus() const { return isBleeding; }
+    bool getCursedStatus() const { return isCursed; }
     int getMaxHealthValue() const { return health.getMaxValue(); }
 
     void setInSwamp(bool value) { isInSwamp = value; }
@@ -72,3 +73,5 @@ public:
     void increaseMaxHealth(int amount);
     void decreaseMaxHealth(int amount);
 };
+
+std::ostream& operator<<(std::ostream& os, const Unit& unit);

@@ -145,3 +145,25 @@ int Base::getPowerSurgeTurns() const {
 int Base::getActionsPerTurn() const {
     return isPowerSurgeActive() ? POWER_SURGE_ACTIONS : 1;
 }
+
+static const char* baseColorToString(BaseColor color) {
+    switch (color) {
+    case BaseColor::Red: return "Red";
+    case BaseColor::Blue: return "Blue";
+    case BaseColor::Green: return "Green";
+    case BaseColor::Yellow: return "Yellow";
+    case BaseColor::Gray: return "Gray";
+    }
+    return "Unknown";
+}
+
+void Base::print(std::ostream& os) const {
+    os << "Base " << name << " [" << baseColorToString(color) << ", ";
+    if (destroyed) os << "destroyed]";
+    else os << "units " << currentUnitsCount << "/" << maxUnits << "]";
+}
+
+std::ostream& operator<<(std::ostream& os, const Base& base) {
+    base.print(os);
+    return os;
+}

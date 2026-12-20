@@ -80,3 +80,11 @@ std::string Handler::getHelp() const {
     if (next != nullptr) help += next->getHelp();
     return help;
 }
+
+bool Handler::shouldLog(const std::string& cmd) const {
+    std::vector<std::string> words = splitWords(cmd);
+    if (words.empty()) return false;
+    if (canHandle(words[0])) return isLogged();
+    if (next != nullptr) return next->shouldLog(cmd);
+    return true;
+}
