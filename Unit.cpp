@@ -15,7 +15,10 @@ Unit::Unit(const Unit& other)
     isCursed(other.isCursed),
     isBleeding(other.isBleeding),
     destructionNotified(false),
-    isInSwamp(other.isInSwamp) {}
+    isInSwamp(other.isInSwamp),
+    currentOrder(other.currentOrder),
+    actionPoints(other.actionPoints) {
+}
 
 Unit::~Unit() {
     if (!destructionNotified) {
@@ -104,11 +107,6 @@ void Unit::decreaseMaxHealth(int amount) {
     health.decreaseMaxAndCurrent(amount); 
 }
 
-void Unit::print(std::ostream& os) const {
-    os << getType() << " (ID=" << getId() << ", HP " << getHealthValue() << "/" << getMaxHealthValue() << ")";
-}
-
 std::ostream& operator<<(std::ostream& os, const Unit& unit) {
-    unit.print(os);
-    return os;
+    return os << unit.getType() << " (ID=" << unit.getId() << ", HP " << unit.getHealthValue() << "/" << unit.getMaxHealthValue() << ")";
 }

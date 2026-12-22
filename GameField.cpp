@@ -720,6 +720,10 @@ void GameField::generateTerrain() {
     terrainMap.generateTerrain(*this);
 }
 
+void GameField::setTerrain(int x, int y, std::unique_ptr<Terrain> cell) {
+    terrainMap.setTerrain(x, y, std::move(cell));
+}
+
 //NeutralObject
 void GameField::generateNeutralObjects() {
     for (int y = 0; y < height; ++y) {
@@ -773,6 +777,12 @@ NeutralObject* GameField::getNeutralObjectAt(int x, int y) const {
 void GameField::removeNeutralObjectAt(int x, int y) {
     if (x < 0 || x >= width || y < 0 || y >= height)return;
     neutralObjects[y][x].reset();
+}
+
+bool GameField::placeNeutralObject(std::unique_ptr<NeutralObject> object, int x, int y) {
+    if (!object || x < 0 || x >= width || y < 0 || y >= height || neutralObjects[y][x]) return false;
+    neutralObjects[y][x] = std::move(object);
+    return true;
 }
 
 GameMediator& GameField::getMediator() {

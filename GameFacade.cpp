@@ -6,8 +6,10 @@
 #include "PlayerBase.h"
 #include "Unit.h"
 #include "LogUtils.h"
+#include "GameSaver.h"
+#include "GameLoader.h"
 
-GameFacade::GameFacade(GameField& field, std::shared_ptr<LoggingProxy> logger) : field(field), inputChain(nullptr), logger(std::move(logger)) {
+GameFacade::GameFacade(GameField& field, std::shared_ptr<LoggingProxy> logger) : field(field), inputChain(nullptr), logger(std::move(logger)), engine(field) {
     if (this->logger == nullptr) this->logger = std::make_shared<LoggingProxy>();
     field.getMediator().setLogger(this->logger);
 }
@@ -239,4 +241,39 @@ bool GameFacade::clearLog(std::string& message) {
 
 bool GameFacade::isLoggingToConsole() const {
     return logger->writesToConsole();
+}
+
+bool GameFacade::saveGame(const std::string& filename, std::string& message) {
+    try {
+        GameSaver().save(engine, filename);
+    }
+    catch (const std::exception& error) {
+        message = std::string("Save failed. ") + error.what();
+        logger->record(LogLevel::Error, "SAVE", message);
+        return false;
+    }
+    message = "Game saved to " + filename;
+    logger->record(LogLevel::Info, "SAVE", message);
+    return true;
+}
+
+bool GameFacade::loadGame(const std::string& filename, std::string& message) {
+    try {
+        engine.restore(GameLoader().load(filename));
+    }
+    catch (const std::exception& error) {
+        message = std::string("Load failed. ") + error.what();
+        logger->record(LogLevel::Error, "LOAD", message);
+        return false;
+    }
+    gameLoaded = true;
+    message = "Game loaded from " + filename;
+    logger->record(LogLevel::Info, "LOAD", message);
+    return true;
+}
+
+bool GameFacade::takeLoadedFlag() {
+    const bool result = gameLoaded;
+    gameLoaded = false;
+    return result;
 }

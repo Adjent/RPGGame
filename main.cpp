@@ -9,29 +9,32 @@
 #include <cstdlib>
 #include <cctype>
 
+#include "ActionResult.h"
+#include "AggressiveStrategy.h"
+#include "ArcherFactory.h"
+#include "AxeFactory.h"
+#include "Building.h"
+#include "CombatHandler.h"
+#include "DefensiveStrategy.h"
+#include "EconomyHandler.h"
+#include "GameFacade.h"
 #include "GameField.h"
 #include "HammerFactory.h"
-#include "MaceFactory.h"
-#include "SwordFactory.h"
-#include "AxeFactory.h"
-#include "ArcherFactory.h"
-#include "MageFactory.h"
-#include "ActionResult.h"
-#include "MovementStrategy.h"
-#include "AggressiveStrategy.h"
-#include "DefensiveStrategy.h"
-#include "PowerSurgeStrategy.h"
-#include "Tests.h"
-#include "PlayerBase.h"
-#include "Building.h"
-#include "GameFacade.h"
 #include "HelpHandler.h"
-#include "MovementHandler.h"
-#include "CombatHandler.h"
-#include "EconomyHandler.h"
 #include "InfoHandler.h"
-#include "ServiceHandler.h"
+#include "LoadHandler.h"
 #include "LogHandler.h"
+#include "MaceFactory.h"
+#include "MageFactory.h"
+#include "MovementHandler.h"
+#include "MovementStrategy.h"
+#include "PlayerBase.h"
+#include "PowerSurgeStrategy.h"
+#include "SaveHandler.h"
+#include "ServiceHandler.h"
+#include "StrategySelector.h"
+#include "SwordFactory.h"
+#include "Tests.h"
 
 using namespace std;
 
@@ -64,7 +67,8 @@ int getValidInput(int min, int max) {
 string readCommand() {
     static const string menuCommands[] = {
         "exit", "up", "down", "left", "right", "attack",
-        "units", "collect", "research", "build", "buildings"
+        "units", "collect", "research", "build", "buildings",
+        "save", "load"
     };
 
     string line;
@@ -82,7 +86,7 @@ string readCommand() {
             isNumber = false;
         }
     }
-    if (isNumber && stoi(line) <= 10) return menuCommands[stoi(line)];
+    if (isNumber && stoi(line) <= 12) return menuCommands[stoi(line)];
     return line;
 }
 
@@ -124,6 +128,19 @@ string chooseBuildCommand() {
     int typeChoice = getValidInput(1, 3);
 
     return "build " + names[typeChoice - 1];
+}
+
+string chooseFileCommand(const string& action) {
+    const string defaultName = "savegame.sav";
+    cout << "\nFile name (Enter for " << defaultName << "): ";
+
+    string name;
+    getline(cin, name);
+    size_t first = name.find_first_not_of(" \t\r");
+    if (first == string::npos) return action + " " + defaultName;
+    size_t last = name.find_last_not_of(" \t\r");
+
+    return action + " " + name.substr(first, last - first + 1);
 }
 
 void startGame(
@@ -275,6 +292,7 @@ void startGame(
             cin.get();
             return;
         }
+        enemyBasePtr->getUnit()->setCurrentOrder(UnitOrder::Aggressive);
     }
 
     AggressiveStrategy aggressiveStrategy;
@@ -288,12 +306,14 @@ void startGame(
     InfoHandler infoHandler(facade);
     ServiceHandler serviceHandler(facade, factories);
     LogHandler logHandler(facade);
+    SaveHandler saveHandler(facade);
+    LoadHandler loadHandler(facade);
 
-    helpHandler.setNext(&movementHandler)->setNext(&combatHandler)->setNext(&economyHandler)->setNext(&infoHandler)->setNext(&logHandler);
+    helpHandler.setNext(&movementHandler)->setNext(&combatHandler)->setNext(&economyHandler)->setNext(&infoHandler)->setNext(&logHandler)->setNext(&saveHandler)->setNext(&loadHandler);
     facade.setInputChain(&helpHandler);
     const bool serviceCommands = false;
 
-    if (serviceCommands)logHandler.setNext(&serviceHandler);
+    if (serviceCommands)loadHandler.setNext(&serviceHandler);
 
     cout << "\nAll bases and units have been created!\n";
     cout << "Press Enter to start...";
@@ -335,21 +355,23 @@ void startGame(
         bool playerSurgeActive = playerBasePtr->isPowerSurgeActive();
         int playerActionsPerTurn = playerBasePtr->getActionsPerTurn();
 
-        int playerActionsUsed = 0;
+        if (player->getActionPoints() == 0) player->setActionPoints(playerActionsPerTurn);
         bool exitRequested = false;
+        bool loaded = false;
 
-        while (playerActionsUsed < playerActionsPerTurn) {
+        while (player->getActionPoints() > 0) {
 
             clearScreen();
 
             cout << "<<< YOUR TURN >>>\n"
+                << "Turn: " << facade.getTurnNumber() << "\n"
                 << "Your hero: " << player->getType() << "\n"
                 << "Resources: Swamp = " << playerBasePtr->getSwampResources()
                 << ", Plains = " << playerBasePtr->getPlainsResources() << "\n";
             if (playerSurgeActive) {
                 cout << "\n<<< POWER SURGE >>>\n"
                     << "Turns remaining: " << playerBasePtr->getPowerSurgeTurns() << "\n"
-                    << "Actions: " << playerActionsUsed + 1
+                    << "Actions: " << playerActionsPerTurn - player->getActionPoints() + 1
                     << "/" << playerActionsPerTurn << "\n";
             }
 
@@ -365,6 +387,8 @@ void startGame(
                 << "\n8. Research building"
                 << "\n9. Build building"
                 << "\n10. Show buildings info"
+                << "\n11. Save game"
+                << "\n12. Load game"
                 << "\n0. Exit game"
                 << "\n\nChoice (number or command, 'help' lists them): ";
 
@@ -383,7 +407,11 @@ void startGame(
             else if (command == "build") {
                 command = chooseBuildCommand();
             }
+            else if (command == "save" || command == "load") {
+                command = chooseFileCommand(command);
+            }
             HandleResult result = facade.processInput(command);
+            loaded = facade.takeLoadedFlag();
 
             if (!result.message.empty() || !result.actionTaken) {
                 cout << "\n" << result.message << "\nPress Enter...";
@@ -394,12 +422,11 @@ void startGame(
                 cin.get();
             }
 
+            if (loaded) break;
             if (!result.actionTaken)continue;
+            player->spendActionPoint();
             facade.resolveDeaths();
-
             if (playerBasePtr->isDestroyed())break;
-
-            ++playerActionsUsed;
 
             int restored = facade.heal(playerBasePtr);
             if (restored > 0) {
@@ -416,6 +443,17 @@ void startGame(
         if (exitRequested) {
             cout << "\nExit the game.\n";
             break;
+        }
+
+        if (loaded) {
+            playerBasePtr = field.getPlayerBase();
+            player = field.getPlayerUnit();
+            enemyBases.clear();
+            for (const auto& base : field.getBases()) {
+                if (!base->isPlayerControlled()) enemyBases.push_back(base.get());
+            }
+            enemiesCount = static_cast<int>(enemyBases.size());
+            continue;
         }
 
         if (playerSurgeActive) {
@@ -446,25 +484,15 @@ void startGame(
                 enemyLogs.push_back(enemyName + " heals at base! (Restored HP: " + to_string(restored) + ")");
             }
 
-            MovementStrategy* strategy = nullptr;
-
             bool surgeActive = enemyBase->isPowerSurgeActive();
-
             int actionsPerTurn = enemyBase->getActionsPerTurn();
 
-            if (surgeActive) {
-                strategy = &powerSurgeStrategy;
-            }
-            else if (enemy->getHealthValue() * 2 < enemy->getMaxHealthValue() && enemyBase->hasHealsLeft()) {
-                strategy = &defensiveStrategy;
-            }
-            else {
-                strategy = &aggressiveStrategy;
-            }
+            enemy->setCurrentOrder(StrategySelector::select(*enemy, *enemyBase));
+            MovementStrategy* strategy = &aggressiveStrategy;
+            if (enemy->getCurrentOrder() == UnitOrder::PowerSurge) strategy = &powerSurgeStrategy;
+            else if (enemy->getCurrentOrder() == UnitOrder::Defensive) strategy = &defensiveStrategy;
 
-            // Execute enemy actions.
             for (int action = 0; action < actionsPerTurn; ++action) {
-
                 if (player->isDead())
                     break;
 
@@ -480,7 +508,6 @@ void startGame(
                     enemyLogs.push_back(enemyName + ": " + result.message);
                 }
 
-                // Build combat log.
                 switch (result.type) {
 
                 case ActionType::Attack:
@@ -533,6 +560,7 @@ void startGame(
             if (player->isDead()) break;
         }
         facade.resolveDeaths();
+        facade.finishTurn();
 
         if (facade.isLoggingToConsole()) {
             cout << "\nEnemy turn finished. Press Enter to see the result...";

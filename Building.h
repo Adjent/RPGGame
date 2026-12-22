@@ -17,7 +17,6 @@ private:
     BuildingType type;
     Base* ownerBase;
     Unit* ownerUnit;
-
     int health;
     bool destroyed;
     bool bonusApplied;
@@ -45,10 +44,15 @@ public:
     BuildingType getType() const;
     Base* getOwnerBase() const;
     Unit* getOwnerUnit() const;
+    bool isBonusApplied() const { return bonusApplied; }
 
     virtual std::unique_ptr<Building> clone(Base* base, Unit* unit) const = 0;
-
     virtual void print(std::ostream& os) const;
+
+    void restoreState(int savedHealth, bool savedBonusApplied) {
+        health = savedHealth;
+        bonusApplied = savedBonusApplied;
+    }
 };
 
 const char* buildingTypeToString(BuildingType type);

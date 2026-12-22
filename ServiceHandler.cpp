@@ -19,7 +19,7 @@ HandleResult ServiceHandler::process(const std::vector<std::string>& words) {
     int third = 0;
 
     if (words[0] == "supply") {
-        if (words.size() != 3 || !parseNumber(words[1], first) || !parseNumber(words[2], second)) return reply("Usage: supply <swamp> <plains>");
+        if (words.size() != 3 || !parseNumber(words[1], first) || !parseNumber(words[2], second)) return reply("Invalid argument. Usage: supply <swamp> <plains>");
         DistributeResourcesCommand command(facade, first, second);
         return run(command);
     }

@@ -47,65 +47,57 @@ private:
 public:
     GameField(int w, int h, int maxU);
     ~GameField();
-
     GameField(const GameField& other);
     GameField& operator=(const GameField& other);
-
     GameField(GameField&& other) noexcept;
     GameField& operator=(GameField&& other) noexcept;
 
-    bool addUnit(std::unique_ptr<Unit> unit, int x, int y);
-    bool removeUnit(Unit* unit);
-    bool relocateUnit(Unit* unit, int x, int y);
-
     bool isEmpty() const;
-
     int getUnitsCount() const;
     int getWidth() const;
     int getHeight() const;
     int getX(Unit* unit) const;
     int getY(Unit* unit) const;
     int getmaxUnits() const;
-
     Unit* getUnitAt(int x, int y) const;
     int getDistance(Unit* from, Unit* to) const;
     int getDistance(Unit* from, Building* to) const;
-
     Unit* getPlayerUnit() const;
-    void setPlayerUnit(Unit* unit);
-    void printCell(int x, int y) const;
-    void printField() const;
-    void printAllUnitsInfo() const;
-    void populate(UnitFactory* factory, int count);
-
-    bool addBase(std::unique_ptr<Base> base, int x, int y);
     PlayerBase* getPlayerBase() const;
     const std::vector<std::unique_ptr<Base>>& getBases() const;
-
     Base* getBaseAt(int x, int y) const;
     int getX(Base* base) const;
     int getY(Base* base) const;
-
-    bool addBuilding(std::unique_ptr<Building> building, int x, int y);
-    bool removeBuilding(Building* building);
-    void printBuildingsInfo() const;
-
     Building* getBuildingAt(int x, int y) const;
     int getX(Building* building) const;
     int getY(Building* building) const;
-
     const std::vector<std::unique_ptr<Building>>& getBuildings() const;
+    Terrain* getTerrainAt(int x, int y) const;
+    NeutralObject* getNeutralObjectAt(int x, int y) const;
+    GameMediator& getMediator();
+
+    void setPlayerUnit(Unit* unit);
+    void setTerrain(int x, int y, std::unique_ptr<Terrain> cell);
+
+    bool addUnit(std::unique_ptr<Unit> unit, int x, int y);
+    bool removeUnit(Unit* unit);
+    bool relocateUnit(Unit* unit, int x, int y);
+    bool addBase(std::unique_ptr<Base> base, int x, int y);
+    bool addBuilding(std::unique_ptr<Building> building, int x, int y);
+    bool removeBuilding(Building* building);
+    void removeNeutralObjectAt(int x, int y);
+    bool placeNeutralObject(std::unique_ptr<NeutralObject> object, int x, int y);
 
     bool isCellAvailableForBuilding(int x, int y) const;
 
-    Terrain* getTerrainAt(int x, int y) const;
     void generateTerrain();
-
     void generateNeutralObjects();
-    NeutralObject* getNeutralObjectAt(int x, int y) const;
-    void removeNeutralObjectAt(int x, int y);
+    void populate(UnitFactory* factory, int count);
 
-    GameMediator& getMediator();
+    void printCell(int x, int y) const;
+    void printField() const;
+    void printAllUnitsInfo() const;
+    void printBuildingsInfo() const;
 
     class Iterator {
     private:

@@ -59,6 +59,11 @@ Terrain* TerrainMap::getTerrainAt(int x, int y) const {
     return terrain[y][x].get();
 }
 
+void TerrainMap::setTerrain(int x, int y, std::unique_ptr<Terrain> cell) {
+    if (x < 0 || x >= width || y < 0 || y >= height) return;
+    terrain[y][x] = std::move(cell);
+}
+
 void TerrainMap::generateTerrain(const GameField& field) {
     terrain.clear();
     terrain.resize(height);

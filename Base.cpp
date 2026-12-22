@@ -167,3 +167,10 @@ std::ostream& operator<<(std::ostream& os, const Base& base) {
     base.print(os);
     return os;
 }
+
+void Base::restoreState(bool wasDestroyed, int usedHeals, bool healed, int surgeTurns) {
+    destroyed = wasDestroyed;
+    healsUsed = usedHeals;
+    healedThisVisit = healed;
+    powerSurgeTurns = surgeTurns;
+}

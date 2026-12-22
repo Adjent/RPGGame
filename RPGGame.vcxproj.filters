@@ -91,6 +91,21 @@
     <Filter Include="Исходные файлы\Logger\Formatter">
       <UniqueIdentifier>{b97cdef0-6bbb-4641-992e-f67fb0eeee9f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\Saves">
+      <UniqueIdentifier>{459bdd0d-dd50-42fb-b69d-66c1ea1fb795}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Saves">
+      <UniqueIdentifier>{a0a455b6-1ad2-4f34-98a6-a40632fa3bc0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Saves\Data">
+      <UniqueIdentifier>{2d739ec8-ed74-4948-8e37-914da3041c8c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Saves\Valid">
+      <UniqueIdentifier>{ff0b0416-36eb-476b-b733-ef9b15ed4d35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\Saves\Valid">
+      <UniqueIdentifier>{576baf4b-345f-4275-91cc-eadd8e3de8e2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -308,6 +323,54 @@
     </ClCompile>
     <ClCompile Include="LoggingProxy.cpp">
       <Filter>Исходные файлы\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="GameMemento.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="GameEngine.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSaver.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="GameLoader.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="Crc32.cpp">
+      <Filter>Исходные файлы\Saves\Valid</Filter>
+    </ClCompile>
+    <ClCompile Include="FileValidator.cpp">
+      <Filter>Исходные файлы\Saves\Valid</Filter>
+    </ClCompile>
+    <ClCompile Include="MementoSerializer.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="JsonParser.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="JsonValue.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="UnitRestorer.cpp">
+      <Filter>Исходные файлы\Saves</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveHandler.cpp">
+      <Filter>Исходные файлы\Command\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="LoadCommand.cpp">
+      <Filter>Исходные файлы\Command</Filter>
+    </ClCompile>
+    <ClCompile Include="LoadHandler.cpp">
+      <Filter>Исходные файлы\Command\Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="UnitOrder.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
+    </ClCompile>
+    <ClCompile Include="StrategySelector.cpp">
+      <Filter>Исходные файлы\Strategy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -568,6 +631,72 @@
     </ClInclude>
     <ClInclude Include="LoggingProxy.h">
       <Filter>Файлы заголовков\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="UnitData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="BaseData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="MapData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="NeutralObjectData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="GameProgressData.h">
+      <Filter>Файлы заголовков\Saves\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="GameMemento.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="GameEngine.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSaver.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="GameLoader.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="Crc32.h">
+      <Filter>Файлы заголовков\Saves\Valid</Filter>
+    </ClInclude>
+    <ClInclude Include="FileValidator.h">
+      <Filter>Файлы заголовков\Saves\Valid</Filter>
+    </ClInclude>
+    <ClInclude Include="MementoSerializer.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="JsonValue.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="JsonParser.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="UnitRestorer.h">
+      <Filter>Файлы заголовков\Saves</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="LoadCommand.h">
+      <Filter>Файлы заголовков\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveHandler.h">
+      <Filter>Файлы заголовков\Command\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="LoadHandler.h">
+      <Filter>Файлы заголовков\Command\Handler</Filter>
+    </ClInclude>
+    <ClInclude Include="UnitOrder.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="StrategySelector.h">
+      <Filter>Файлы заголовков\Strategy</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

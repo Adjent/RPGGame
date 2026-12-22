@@ -33,23 +33,21 @@ private:
     int powerSurgeTurns = 0;
 
 public:
-    
     static const int MAX_HEALS = 3;
     static const int POWER_SURGE_TURNS = 3;
     static const int POWER_SURGE_ACTIONS = 2;
+
     Base(const std::string& name, BaseColor color);
     ~Base() override;
-
     Base(const Base& other);
     virtual std::unique_ptr<Base> clone() const;
+    Base& operator=(const Base& other) = delete;
 
     void addObserver(IObserver* observer) override;
     void removeObserver(IObserver* observer) override;
     void notifyObservers(Event, int value = 0) override;
-    Base& operator=(const Base& other) = delete;
 
     void setUnit(Unit* newUnit, bool announceCreation = true);
-
     void onEvent(Unit* unit, Event event, int value) override;
 
     const std::string& getName() const;
@@ -72,6 +70,10 @@ public:
     int getActionsPerTurn() const;
 
     virtual void print(std::ostream& os) const;
+
+    int getHealsUsed() const { return healsUsed; }
+    bool wasHealedThisVisit() const { return healedThisVisit; }
+    void restoreState(bool wasDestroyed, int usedHeals, bool healed, int surgeTurns);
 };
 
 std::ostream& operator<<(std::ostream& os, const Base& base);

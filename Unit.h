@@ -11,6 +11,7 @@
 #include "Observer.h"
 #include "Observable.h"
 #include "MoveResult.h"
+#include "UnitOrder.h"
 
 class GameField;
 class Building;
@@ -28,6 +29,8 @@ protected:
     bool destructionNotified;
     std::vector<IObserver*> observers;
     bool isInSwamp = false;
+    UnitOrder currentOrder = UnitOrder::None;
+    int actionPoints = 0;
 
 public:
     Unit(int id, int h, int a, int atkDmg, int atkRange);
@@ -42,11 +45,17 @@ public:
     bool getBleedingStatus() const { return isBleeding; }
     bool getCursedStatus() const { return isCursed; }
     int getMaxHealthValue() const { return health.getMaxValue(); }
+    int getBaseArmorValue() const { return armor.getValue(); }
+    bool getSwampStatus() const { return isInSwamp; }
+    UnitOrder getCurrentOrder() const { return currentOrder; }
+    int getActionPoints() const { return actionPoints; }
 
-    virtual void print(std::ostream& os) const;
+    void spendActionPoint() { if (actionPoints > 0) --actionPoints; }
 
     void setInSwamp(bool value) { isInSwamp = value; }
     void setId(int newId) { id = newId; }
+    void setCurrentOrder(UnitOrder order) { currentOrder = order; }
+    void setActionPoints(int points) { actionPoints = points; }
 
     bool isDead() const { return health.isZero(); }
     void applyCurse() { isCursed = true; }

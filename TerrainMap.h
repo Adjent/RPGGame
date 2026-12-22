@@ -21,6 +21,7 @@ public:
     TerrainMap(TerrainMap&& other) noexcept = default;
     TerrainMap& operator=(TerrainMap&& other) noexcept = default;
     Terrain* getTerrainAt(int x, int y) const;
+    void setTerrain(int x, int y, std::unique_ptr<Terrain> cell);
     void generateTerrain(const GameField& field);
     void clear();
 };
