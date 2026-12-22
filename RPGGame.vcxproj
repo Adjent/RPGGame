@@ -38,6 +38,7 @@
     <ClCompile Include="Crc32.cpp" />
     <ClCompile Include="CreateUnitCommand.cpp" />
     <ClCompile Include="CsvFormatter.cpp" />
+    <ClCompile Include="DataValidator.cpp" />
     <ClCompile Include="DefensiveStrategy.cpp" />
     <ClCompile Include="DistributeResourcesCommand.cpp" />
     <ClCompile Include="EconomyHandler.cpp" />
@@ -133,6 +134,7 @@
     <ClInclude Include="Crc32.h" />
     <ClInclude Include="CreateUnitCommand.h" />
     <ClInclude Include="CsvFormatter.h" />
+    <ClInclude Include="DataValidator.h" />
     <ClInclude Include="DefensiveStrategy.h" />
     <ClInclude Include="DistributeResourcesCommand.h" />
     <ClInclude Include="EconomyHandler.h" />

@@ -1,7 +1,9 @@
-#include "Base.h"
-#include "Unit.h"
 #include <iostream>
 #include <algorithm>
+
+#include "Base.h"
+#include "Unit.h"
+#include "BaseData.h"
 
 Base::Base(const std::string& name, BaseColor color) : name(name), color(color), unit(nullptr), destroyed(false), maxUnits(1), currentUnitsCount(0) {}
 
@@ -168,9 +170,9 @@ std::ostream& operator<<(std::ostream& os, const Base& base) {
     return os;
 }
 
-void Base::restoreState(bool wasDestroyed, int usedHeals, bool healed, int surgeTurns) {
-    destroyed = wasDestroyed;
-    healsUsed = usedHeals;
-    healedThisVisit = healed;
-    powerSurgeTurns = surgeTurns;
+void Base::applyData(const BaseData& data) {
+    destroyed = data.destroyed;
+    healsUsed = data.healsUsed;
+    healedThisVisit = data.healedThisVisit;
+    powerSurgeTurns = data.powerSurgeTurns;
 }

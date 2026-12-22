@@ -1,4 +1,5 @@
 #include "Building.h"
+#include "BuildingData.h"
 #include "Base.h"
 #include "Unit.h"
 
@@ -106,6 +107,11 @@ const char* buildingTypeToString(BuildingType type) {
     }
 
     return "Unknown";
+}
+
+void Building::applyData(const BuildingData& data) {
+    health = data.health;
+    bonusApplied = data.bonusApplied;
 }
 
 void Building::print(std::ostream& os) const {

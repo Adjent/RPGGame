@@ -12,6 +12,7 @@ enum class BuildingType {
 class Base;
 class Unit;
 
+struct BuildingData;
 class Building : public IObserver {
 private:
     BuildingType type;
@@ -47,12 +48,9 @@ public:
     bool isBonusApplied() const { return bonusApplied; }
 
     virtual std::unique_ptr<Building> clone(Base* base, Unit* unit) const = 0;
-    virtual void print(std::ostream& os) const;
+    void applyData(const BuildingData& data);
 
-    void restoreState(int savedHealth, bool savedBonusApplied) {
-        health = savedHealth;
-        bonusApplied = savedBonusApplied;
-    }
+    virtual void print(std::ostream& os) const;
 };
 
 const char* buildingTypeToString(BuildingType type);

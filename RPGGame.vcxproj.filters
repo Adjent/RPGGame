@@ -372,6 +372,9 @@
     <ClCompile Include="StrategySelector.cpp">
       <Filter>Исходные файлы\Strategy</Filter>
     </ClCompile>
+    <ClCompile Include="DataValidator.cpp">
+      <Filter>Исходные файлы\Saves\Valid</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MeleeFactory.h">
@@ -697,6 +700,9 @@
     </ClInclude>
     <ClInclude Include="StrategySelector.h">
       <Filter>Файлы заголовков\Strategy</Filter>
+    </ClInclude>
+    <ClInclude Include="DataValidator.h">
+      <Filter>Файлы заголовков\Saves\Valid</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

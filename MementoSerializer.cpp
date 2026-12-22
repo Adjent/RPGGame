@@ -109,6 +109,8 @@ JsonValue MementoSerializer::toJson(const BuildingData& building) {
     json.set("x", building.x);
     json.set("y", building.y);
     json.set("order", building.order);
+    json.set("ownerBaseId", building.ownerBaseId);
+    json.set("ownerUnitId", building.ownerUnitId);
     json.set("bonusApplied", building.bonusApplied);
     return json;
 }
@@ -120,6 +122,8 @@ BuildingData MementoSerializer::readBuilding(const JsonValue& json) {
     building.x = json.at("x").asInt();
     building.y = json.at("y").asInt();
     building.order = json.at("order").asInt();
+    building.ownerBaseId = json.at("ownerBaseId").asInt();
+    building.ownerUnitId = json.at("ownerUnitId").asInt();
     building.bonusApplied = json.at("bonusApplied").asBool();
     return building;
 }
@@ -129,6 +133,7 @@ JsonValue MementoSerializer::toJson(const BaseData& base) {
     for (const BuildingData& building : base.buildings) buildings.push(toJson(building));
 
     JsonValue json;
+    json.set("id", base.id);
     json.set("name", base.name);
     json.set("color", base.color);
     json.set("x", base.x);
@@ -150,6 +155,7 @@ JsonValue MementoSerializer::toJson(const BaseData& base) {
 
 BaseData MementoSerializer::readBase(const JsonValue& json) {
     BaseData base;
+    base.id = json.at("id").asInt();
     base.name = json.at("name").asString();
     base.color = json.at("color").asInt();
     base.x = json.at("x").asInt();

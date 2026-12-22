@@ -1,6 +1,7 @@
 #include <ostream>
 
 #include "PlayerBase.h"
+#include "BaseData.h"
 
 PlayerBase::PlayerBase(const std::string& name, BaseColor color)
     : Base(name, color),
@@ -106,6 +107,22 @@ bool PlayerBase::isBuildingResearched(BuildingType type) const {
 int PlayerBase::getSwampResources() const { return swampResources; }
 int PlayerBase::getPlainsResources() const { return plainsResources; }
 bool PlayerBase::isPlayerControlled() const { return true; }
+
+void PlayerBase::applyData(const BaseData& data) {
+    Base::applyData(data);
+
+    swampResources = data.swampResources;
+    plainsResources = data.plainsResources;
+    hospitalResearched = false;
+    weaponsmithResearched = false;
+    armorsmithResearched = false;
+
+    for (const std::string& name : data.researched) {
+        if (name == buildingTypeToString(BuildingType::Hospital)) hospitalResearched = true;
+        else if (name == buildingTypeToString(BuildingType::Weaponsmith)) weaponsmithResearched = true;
+        else if (name == buildingTypeToString(BuildingType::Armorsmith)) armorsmithResearched = true;
+    }
+}
 
 void PlayerBase::print(std::ostream& os) const {
     Base::print(os);

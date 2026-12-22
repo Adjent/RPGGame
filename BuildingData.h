@@ -2,6 +2,8 @@
 #include <string>
 
 struct BuildingData {
+    int ownerBaseId = 0;
+    int ownerUnitId = 0;
     std::string type;
     int health = 0;
     int x = 0;

@@ -5,6 +5,7 @@
 #include "BuildingData.h"
 
 struct BaseData {
+    int id = 0;
     std::string name;
     int color = 0;
     int x = 0;

@@ -9,6 +9,7 @@
 #include "Observable.h"
 
 class Unit;
+struct BaseData;
 
 enum class BaseColor {
     Red,
@@ -73,7 +74,7 @@ public:
 
     int getHealsUsed() const { return healsUsed; }
     bool wasHealedThisVisit() const { return healedThisVisit; }
-    void restoreState(bool wasDestroyed, int usedHeals, bool healed, int surgeTurns);
+    virtual void applyData(const BaseData& data);
 };
 
 std::ostream& operator<<(std::ostream& os, const Base& base);

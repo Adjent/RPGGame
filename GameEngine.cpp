@@ -5,35 +5,26 @@
 #include <utility>
 #include <vector>
 
+#include "Armorsmith.h"
+#include "BuildingFactory.h"
+#include "DataValidator.h"
 #include "GameEngine.h"
 #include "GameField.h"
-#include "UnitRestorer.h"
-#include "UnitFactory.h"
-#include "BuildingFactory.h"
 #include "Hospital.h"
-#include "Weaponsmith.h"
-#include "Armorsmith.h"
+#include "Mountains.h"
 #include "Plains.h"
 #include "Swamp.h"
-#include "Mountains.h"
 #include "TerrainProxy.h"
+#include "UnitFactory.h"
+#include "UnitRestorer.h"
+#include "Weaponsmith.h"
 
 namespace {
-    const int MAX_SIDE = 200;
-    const int MAX_STAT = 100000;
-    struct PendingBuilding {
-        const BuildingData* data;
-        Base* base;
-        Unit* owner;
-    };
-
     const BuildingType BUILDING_TYPES[] = { BuildingType::Hospital, BuildingType::Weaponsmith, BuildingType::Armorsmith };
 
     void check(bool condition, const char* what) {
         if (!condition) throw std::runtime_error(std::string("Invalid save data: ") + what);
     }
-
-    bool inRange(int value, int limit = MAX_STAT) { return value >= 0 && value <= limit; }
 
     BuildingType parseBuilding(const std::string& name) {
         for (BuildingType type : BUILDING_TYPES) {
@@ -73,22 +64,8 @@ namespace {
         throw std::runtime_error("Invalid save data: unknown neutral object");
     }
 
+
     int chargesOf(const NeutralObject& object) { return object.disappearsAfterUse() ? 1 : -1; }
-
-    std::vector<std::string> missionsFor(const std::vector<BaseData>& bases) {
-        std::vector<std::string> missions;
-        for (const BaseData& base : bases) {
-            if (!base.player && !base.destroyed) missions.push_back("Destroy " + base.name);
-        }
-        return missions;
-    }
-
-    void restoreResearch(PlayerBase& base, BuildingType type) {
-        BuildingCost cost = PlayerBase::getResearchCost(type);
-        base.addSwampResource(cost.swamp);
-        base.addPlainsResource(cost.plains);
-        check(base.researchBuilding(type), "repeated research entry");
-    }
 }
 
 GameEngine::GameEngine(GameField& field) : field(field) {}
@@ -136,6 +113,7 @@ GameMemento GameEngine::createMemento() const {
     std::vector<BaseData> bases;
     for (const auto& base : field.getBases()) {
         BaseData data;
+        data.id = static_cast<int>(bases.size()) + 1;
         data.name = base->getName();
         data.color = static_cast<int>(base->getColor());
         data.x = field.getX(base.get());
@@ -161,8 +139,16 @@ GameMemento GameEngine::createMemento() const {
         for (const auto& building : field.getBuildings()) {
             if (building->isDestroyed()) continue;
             if (building->getOwnerBase() == base.get()) {
-                data.buildings.push_back({ buildingTypeToString(building->getType()), building->getHealth(),
-                    field.getX(building.get()), field.getY(building.get()), order, building->isBonusApplied() });
+                BuildingData saved;
+                saved.ownerBaseId = data.id;
+                saved.ownerUnitId = building->getOwnerUnit() ? building->getOwnerUnit()->getId() : 0;
+                saved.type = buildingTypeToString(building->getType());
+                saved.health = building->getHealth();
+                saved.x = field.getX(building.get());
+                saved.y = field.getY(building.get());
+                saved.order = order;
+                saved.bonusApplied = building->isBonusApplied();
+                data.buildings.push_back(saved);
             }
             ++order;
         }
@@ -175,102 +161,62 @@ GameMemento GameEngine::createMemento() const {
         if (unit == field.getPlayerUnit()) progress.playerUnitId = unit->getId();
     }
     progress.nextUnitId = UnitFactory::peekNextId();
-    progress.activeMissions = missionsFor(bases);
+    progress.activeMissions = DataValidator::missionsFor(bases);
 
     return GameMemento(units, bases, map, objects, progress);
 }
 
 void GameEngine::restore(const GameMemento& memento) {
-    check(memento.getVersion() == GameMemento::CURRENT_VERSION, "unsupported version");
-
+    DataValidator::validate(memento);
     const MapData& map = memento.getMapData();
     const GameProgressData& progress = memento.getGameProgressData();
-    check(map.width > 0 && map.width <= MAX_SIDE && map.height > 0 && map.height <= MAX_SIDE, "map size");
-    check(inRange(map.maxUnits, MAX_SIDE * MAX_SIDE), "unit limit");
-    check(map.terrainTypes.size() == static_cast<std::size_t>(map.height) && map.passable.size() == map.terrainTypes.size(), "map rows");
-    check(progress.turnNumber >= 1, "turn number");
-    check(progress.activeMissions == missionsFor(memento.getBaseData()), "missions do not match the bases");
-
+    const std::vector<UnitData>& unitData = memento.getUnitsData();
     std::vector<std::unique_ptr<Unit>> pending;
-    std::map<int, Unit*> unitsById;
     GameField loaded(map.width, map.height, map.maxUnits);
 
     for (int y = 0; y < map.height; ++y) {
-        check(map.terrainTypes[y].size() == static_cast<std::size_t>(map.width) && map.passable[y].size() == map.terrainTypes[y].size(), "map row length");
         for (int x = 0; x < map.width; ++x) {
             if (map.terrainTypes[y][x] >= 0) loaded.setTerrain(x, y, makeTerrain(map.terrainTypes[y][x], map.passable[y][x] != 0));
         }
     }
-
-    for (const UnitData& data : memento.getUnitsData()) {
-        check(data.id > 0 && data.id < progress.nextUnitId && !unitsById.count(data.id), "unit id");
-        check(inRange(data.maxHealth) && inRange(data.health, data.maxHealth) && inRange(data.armor) && inRange(data.attack), "unit stats");
-        check(inRange(data.actionPoints, Base::POWER_SURGE_ACTIONS), "action points");
+    std::map<int, Unit*> unitsById;
+    std::map<int, Base*> basesById;
+    for (const UnitData& data : unitData) {
         pending.push_back(UnitRestorer::restore(data));
         unitsById[data.id] = pending.back().get();
     }
-
-    int playerBases = 0;
-    std::vector<std::pair<Base*, Unit*>> links;
-    std::vector<PendingBuilding> buildings;
+    std::vector<const BuildingData*> buildings;
     for (const BaseData& data : memento.getBaseData()) {
-        check(inRange(data.color, static_cast<int>(BaseColor::Gray)), "base color");
-        check(inRange(data.healsUsed, Base::MAX_HEALS) && inRange(data.powerSurgeTurns, Base::POWER_SURGE_TURNS), "base counters");
-        check(inRange(data.swampResources, 1000000000) && inRange(data.plainsResources, 1000000000), "resources");
-
         std::unique_ptr<Base> base;
-        BaseColor color = static_cast<BaseColor>(data.color);
-        if (data.player) {
-            check(++playerBases == 1, "more than one player base");
-            auto player = std::make_unique<PlayerBase>(data.name, color);
-            for (const std::string& name : data.researched) restoreResearch(*player, parseBuilding(name));
-            player->addSwampResource(data.swampResources);
-            player->addPlainsResource(data.plainsResources);
-            base = std::move(player);
-        }
-        else {
-            base = std::make_unique<Base>(data.name, color);
-        }
+        const BaseColor color = static_cast<BaseColor>(data.color);
+        if (data.player) base = std::make_unique<PlayerBase>(data.name, color);
+        else base = std::make_unique<Base>(data.name, color);
 
-        Base* basePtr = base.get();
-        check(data.maxUnits == basePtr->getMaxUnits(), "base unit limit");
-        Unit* owner = nullptr;
-        if (data.unitId != 0) {
-            check(!data.destroyed && unitsById.count(data.unitId), "base unit reference");
-            owner = unitsById[data.unitId];
-            for (const auto& link : links) check(link.second != owner, "unit shared by two bases");
-        }
-        check(data.currentUnits == (owner ? 1 : 0), "base unit count");
-        check(!data.player || data.destroyed || (owner && progress.playerUnitId == data.unitId), "player unit of the player base");
+        check(data.maxUnits == base->getMaxUnits(), "base unit limit");
+        basesById[data.id] = base.get();
         check(loaded.addBase(std::move(base), data.x, data.y), "base position");
-        links.push_back({ basePtr, owner });
 
-        for (const BuildingData& building : data.buildings) {
-            check(!data.destroyed && building.health > 0 && inRange(building.health), "building state");
-            buildings.push_back({ &building, basePtr, owner });
-        }
+        for (const BuildingData& building : data.buildings) buildings.push_back(&building);
     }
-    std::sort(buildings.begin(), buildings.end(), [](const PendingBuilding& left, const PendingBuilding& right) {
-        return left.data->order < right.data->order;
+    std::sort(buildings.begin(), buildings.end(), [](const BuildingData* left, const BuildingData* right) {
+        return left->order < right->order;
         });
-    for (const PendingBuilding& item : buildings) {
-        auto restored = makeBuilding(parseBuilding(item.data->type), item.base, item.owner);
-        restored->restoreState(item.data->health, item.data->bonusApplied);
-        check(loaded.addBuilding(std::move(restored), item.data->x, item.data->y), "building position");
+    for (const BuildingData* data : buildings) {
+        Unit* owner = data->ownerUnitId != 0 ? unitsById.at(data->ownerUnitId) : nullptr;
+        auto building = makeBuilding(parseBuilding(data->type), basesById.at(data->ownerBaseId), owner);
+        building->applyData(*data);
+        check(loaded.addBuilding(std::move(building), data->x, data->y), "building position");
     }
-
-    const std::vector<UnitData>& unitData = memento.getUnitsData();
     for (std::size_t i = 0; i < pending.size(); ++i) {
         const int x = unitData[i].x;
         const int y = unitData[i].y;
-        check(x >= 0 && x < map.width && y >= 0 && y < map.height && !loaded.getUnitAt(x, y) && loaded.getUnitsCount() < loaded.getmaxUnits(), "unit position or unit limit");
+        check(!loaded.getUnitAt(x, y), "unit position");
         check(loaded.addUnit(std::move(pending[i]), x, y), "unit position");
     }
-
-    for (std::size_t i = 0; i < links.size(); ++i) {
-        const BaseData& data = memento.getBaseData()[i];
-        if (links[i].second) links[i].first->setUnit(links[i].second, false);
-        links[i].first->restoreState(data.destroyed, data.healsUsed, data.healedThisVisit, data.powerSurgeTurns);
+    for (const BaseData& data : memento.getBaseData()) {
+        Base* base = basesById.at(data.id);
+        if (data.unitId != 0) base->setUnit(unitsById.at(data.unitId), false);
+        base->applyData(data);
     }
 
     for (const NeutralObjectData& data : memento.getNeutralObjectsData()) {
@@ -279,10 +225,7 @@ void GameEngine::restore(const GameMemento& memento) {
         check(loaded.placeNeutralObject(std::move(object), data.x, data.y), "neutral object position");
     }
 
-    if (progress.playerUnitId != 0) {
-        check(unitsById.count(progress.playerUnitId) != 0, "player unit reference");
-        loaded.setPlayerUnit(unitsById[progress.playerUnitId]);
-    }
+    if (progress.playerUnitId != 0) loaded.setPlayerUnit(unitsById.at(progress.playerUnitId));
 
     field = std::move(loaded);
     turnNumber = progress.turnNumber;
